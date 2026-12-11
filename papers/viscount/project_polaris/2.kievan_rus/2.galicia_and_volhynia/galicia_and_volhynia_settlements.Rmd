@@ -1,0 +1,348 @@
+---
+title: "Towns and Strongholds of Galicia and Volhynia"
+subtitle: "A Gazetteer of Settlements from the Dniester Canyons to the Western Bug"
+date: "8 November 2026"
+authors_line: "Aust Kätzchen"
+emails:
+  - austkaeztchen@confoederatio.org
+hero_figure: "figures/galicia_and_volhynia_fig4_urban_archaeology.png"
+hero_caption: "Excavated rampart and posad areas (in hectares) and estimated urban populations across the 176,2k km² lands of Galicia and Volhynia in 1200AD — led by Halych (200 ha, 30k), Volodymyr (75 ha, 22k), Zvenyhorod (45 ha, 10k) and Lutsk (40 ha, 10k) — alongside the post-Mongol shift in urban population to the new royal seats of Kholm (12k) and Lviv (12k) to 1400AD."
+hero_label: "fig:galicia-volhynia-settlements-hero"
+bibliography: galicia_and_volhynia_literature_review.bib
+csl: ../../../_intellte/crd-mla-numeric.csl
+link-citations: true
+output:
+  pdf_document:
+    template: ../../../_intellte/template.tex
+    latex_engine: xelatex
+    keep_tex: false
+  md_document:
+    variant: gfm
+---
+
+```{r setup, include=FALSE}
+source("../../../_intellte/viscount_rmd_helpers.R")
+# Ensure all tables render inline at 10pt body font size without horizontal overflow or float page isolation,
+# and replace em/en-dashes with plain hyphens (-).
+sanitize_latex_text <- function (arg0_text, arg1_in_table = FALSE) {
+  text <- as.character(arg0_text)
+  if (length(text) == 0 || is.na(text) || !nzchar(text)) return("")
+  text <- gsub("`", "", text, fixed = TRUE)
+  parts <- strsplit(text, "(?<=\\$)|(?=\\$)", perl = TRUE)[[1]]
+  in_math <- FALSE
+  out_parts <- character(length(parts))
+  for (i in seq_along(parts)) {
+    p <- parts[i]
+    if (identical(p, "$")) {
+      in_math <- !in_math
+      out_parts[i] <- "$"
+    } else if (in_math) {
+      p <- gsub("\u2192", " \\rightarrow ", p, fixed = TRUE)
+      p <- gsub("\u00d7", " \\times ", p, fixed = TRUE)
+      p <- gsub("\u0394", "\\Delta ", p, fixed = TRUE)
+      p <- gsub("\u00b2", "^2", p, fixed = TRUE)
+      p <- gsub("\u2013", "-", p, fixed = TRUE)
+      p <- gsub("\u2014", "-", p, fixed = TRUE)
+      p <- gsub("---", "-", p, fixed = TRUE)
+      p <- gsub("--", "-", p, fixed = TRUE)
+      p <- gsub("(?<!\\\\)%", "\\\\%", p, perl = TRUE)
+      out_parts[i] <- p
+    } else {
+      p <- gsub("\u2192", " to ", p, fixed = TRUE)
+      p <- gsub("\u00d7", "x", p, fixed = TRUE)
+      p <- gsub("\u0394", "$\\Delta$", p, fixed = TRUE)
+      p <- gsub("km\u00b2", "km\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("m\u00b2", "m\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("R\u00b2", "R\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("\u00b2", "\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("\u2013", "-", p, fixed = TRUE)
+      p <- gsub("\u2014", " - ", p, fixed = TRUE)
+      p <- gsub("---", " - ", p, fixed = TRUE)
+      p <- gsub("--", "-", p, fixed = TRUE)
+      p <- gsub("(?<!\\\\)&", "\\\\&", p, perl = TRUE)
+      p <- gsub("(?<!\\\\)%", "\\\\%", p, perl = TRUE)
+      p <- gsub("(?<!\\\\)_", "\\\\_", p, perl = TRUE)
+      if (isTRUE(arg1_in_table)) {
+        p <- gsub("\\_", "\\_\\allowbreak{}", p, fixed = TRUE)
+        p <- gsub("/", "/\\allowbreak{}", p, fixed = TRUE)
+        # Keep thousands-separated numbers and BC/AD dates on a single line inside table cells
+        p <- gsub("(?<=\\b[1-9][0-9]{0,2}) (?=[0-9]{3}\\b)", ".", p, perl = TRUE)
+        p <- gsub("(?<=\\.[0-9]{3}) (?=[0-9]{3}\\b)", ".", p, perl = TRUE)
+        p <- gsub("(?<=\\b[1-9][0-9]{0,2}) (?=[0-9]{3}\\b)", ".", p, perl = TRUE)
+        p <- gsub("(?<=\\.[0-9]{3}) (?=[0-9]{3}\\b)", ".", p, perl = TRUE)
+        p <- gsub("([0-9])\\s*(BC|AD)\\b", "\\1\\2", p, perl = TRUE)
+        # Prevent line breaks immediately after a leading negative sign (e.g. -10000)
+        p <- gsub("(^|\\s|\\()-([0-9])", "\\1\\\\mbox{-}\\2", p, perl = TRUE)
+      }
+      out_parts[i] <- p
+    }
+  }
+  return(paste(out_parts, collapse = ""))
+}
+
+sanitize_prose_unicode_for_latex <- function (arg0_line) {
+  line_str <- as.character(arg0_line)
+  if (length(line_str) == 0 || is.na(line_str) || !nzchar(line_str)) return(line_str)
+  parts <- strsplit(line_str, "(?<=\\$)|(?=\\$)", perl = TRUE)[[1]]
+  in_math <- FALSE
+  for (i in seq_along(parts)) {
+    p <- parts[i]
+    if (identical(p, "$")) {
+      in_math <- !in_math
+    } else if (in_math) {
+      p <- gsub("\u2192", " \\rightarrow ", p, fixed = TRUE)
+      p <- gsub("\u00d7", " \\times ", p, fixed = TRUE)
+      p <- gsub("\u0394", "\\Delta ", p, fixed = TRUE)
+      p <- gsub("\u2248", " \\approx ", p, fixed = TRUE)
+      p <- gsub("\u2013", "-", p, fixed = TRUE)
+      p <- gsub("\u2014", "-", p, fixed = TRUE)
+      parts[i] <- p
+    } else {
+      p <- gsub(
+        "\\b(Figures?|Figs?\\.|Tables?|Tabs?\\.|Images?|Definitions?|Sections?|Appendix)(?:\\s+|~)\\\\ref\\{([^}]+)\\}",
+        "\\\\crdxref{\\1}{\\2}",
+        p,
+        perl = TRUE
+      )
+      p <- gsub("\u2192", " to ", p, fixed = TRUE)
+      p <- gsub("\u00d7", "x", p, fixed = TRUE)
+      p <- gsub("\u0394", "$\\Delta$", p, fixed = TRUE)
+      p <- gsub("\u2248", "~", p, fixed = TRUE)
+      p <- gsub("km\u00b2", "km\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("m\u00b2", "m\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("R\u00b2", "R\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("\u00b2", "\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("\u2013", "-", p, fixed = TRUE)
+      p <- gsub("\u2014", " - ", p, fixed = TRUE)
+      p <- gsub("---", " - ", p, fixed = TRUE)
+      p <- gsub("--", "-", p, fixed = TRUE)
+      parts[i] <- p
+    }
+  }
+  return(paste(parts, collapse = ""))
+}
+```
+
+```{r load-stadester-json, include=FALSE}
+GAZETTEER_JSON_FILE <- "galicia_and_volhynia_settlements.json"
+gaz_map <- jsonlite::fromJSON(GAZETTEER_JSON_FILE, simplifyVector = FALSE)
+settlements_list <- unname(gaz_map)
+
+first_year_num <- function (arg0_s) {
+  yrs <- as.numeric(names(arg0_s$population))
+  if (length(yrs) == 0) return(99999)
+  return(min(yrs))
+}
+
+last_year_num <- function (arg0_s) {
+  yrs <- as.numeric(names(arg0_s$population))
+  if (length(yrs) == 0) return(-99999)
+  return(max(yrs))
+}
+
+ord_idx <- order(
+  vapply(settlements_list, first_year_num, numeric(1)),
+  vapply(settlements_list, function (s) as.character(s$name), character(1))
+)
+settlements_list <- settlements_list[ord_idx]
+
+fmt_other_names <- function (arg0_s) {
+  onames <- unlist(arg0_s$other_names)
+  if (length(onames) == 0) return("-")
+  clean_vec <- unique(as.character(onames))
+  clean_vec <- gsub("\u2116", "No.", clean_vec)
+  clean_vec <- clean_vec[nzchar(clean_vec) & tolower(clean_vec) != tolower(arg0_s$name)]
+  if (length(clean_vec) == 0) return("-")
+  out <- paste(head(clean_vec, 2L), collapse = "; ")
+  if (nchar(out) > 48L) out <- paste0(substr(out, 1L, 45L), "...")
+  return(out)
+}
+
+fmt_year_lbl <- function (arg0_y) {
+  y <- as.numeric(arg0_y)
+  if (y < 0) return(paste0(abs(round(y)), "BC"))
+  return(paste0(round(y), "AD"))
+}
+
+fmt_span <- function (arg0_s) {
+  y1 <- first_year_num(arg0_s)
+  y2 <- last_year_num(arg0_s)
+  if (y1 == y2) return(fmt_year_lbl(y1))
+  if (y1 < 0 && y2 < 0) return(paste0(abs(y1), "-", abs(y2), "BC"))
+  if (y1 > 0 && y2 > 0) return(paste0(y1, "-", y2, "AD"))
+  return(paste0(fmt_year_lbl(y1), " - ", fmt_year_lbl(y2)))
+}
+
+fmt_num_eu <- function (arg0_val) {
+  if (is.null(arg0_val) || is.na(arg0_val)) return("-")
+  v <- as.numeric(arg0_val)
+  if (v >= 1000000) {
+    s <- formatC(v / 1000000.0, format = "f", digits = 2L, big.mark = ".", decimal.mark = ",")
+    s <- sub("(,[0-9]*?[1-9])0+$", "\\1", s, perl = TRUE)
+    s <- sub(",0+$", "", s, perl = TRUE)
+    return(paste0(s, "M"))
+  }
+  if (v >= 1000) {
+    s <- formatC(v / 1000.0, format = "f", digits = 1L, big.mark = ".", decimal.mark = ",")
+    s <- sub("(,[0-9]*?[1-9])0+$", "\\1", s, perl = TRUE)
+    s <- sub(",0+$", "", s, perl = TRUE)
+    return(paste0(s, "k"))
+  }
+  return(as.character(round(v)))
+}
+
+fmt_coord_pair <- function (arg0_coords) {
+  lat <- as.numeric(arg0_coords[[1]])
+  lon <- as.numeric(arg0_coords[[2]])
+  fmt_deg <- function (val) {
+    s <- gsub("\\.", ",", sprintf("%.2f", abs(val)))
+    s <- sub("(,[0-9]*?[1-9])0+$", "\\1", s, perl = TRUE)
+    s <- sub(",0+$", "", s, perl = TRUE)
+    return(s)
+  }
+  lat_s <- paste0(fmt_deg(lat), if (lat >= 0) "°N" else "°S")
+  lon_s <- paste0(fmt_deg(lon), if (lon >= 0) "°E" else "°W")
+  return(paste0(lat_s, ", ", lon_s))
+}
+
+fmt_pop_series <- function (arg0_s, arg1_ymin = -99999, arg2_ymax = 99999) {
+  pop_map <- arg0_s$population
+  yrs <- as.numeric(names(pop_map))
+  vals <- as.numeric(unlist(pop_map))
+  ord <- order(yrs)
+  yrs <- yrs[ord]
+  vals <- vals[ord]
+  keep <- which(yrs >= arg1_ymin & yrs <= arg2_ymax)
+  if (length(keep) == 0) return("-")
+  if (length(keep) > 5L) {
+    sel_idx <- unique(round(seq(1, length(keep), length.out = 5L)))
+    keep <- keep[sel_idx]
+  }
+  parts <- vapply(keep, function (idx) {
+    paste0(fmt_year_lbl(yrs[idx]), ": ", fmt_num_eu(vals[idx]))
+  }, character(1))
+  return(paste(parts, collapse = "; "))
+}
+```
+
+# Abstract
+
+This gazetteer compiles population estimates for `r format(length(settlements_list), big.mark = ".")` excavated settlements across the 176,2k km² territory of Galicia, Volhynia, Podolia, Bukovina and Transcarpathia from the Upper Palaeolithic (10000BC) to the Kingdom of Rus (1400AD) [@krypyakevych1984galicia; @kotlyar1998galician; @kuza1989malye]. The prehistoric, Scythian and Roman-era series (Table \ref{tab:prehistoric-classical}) trace `r format(sum(vapply(settlements_list, function (s) first_year_num(s) <= 400, logical(1))), big.mark = ".")` sites from the Dniester canyon mammoth camps of Molodova V and Korman IV (110 - 180 inhabitants in 10000BC) through the Trypillia-Cucuteni promontory settlements of Stina (3k at 3500BC), Bilche-Zolote (2,5k) and Koshylivtsi (2,5k) to the 110 ha Scythian hillfort at Nemyriv (4,5k at 500BC) and the Chernyakhov craft centres of Lepesivka (1,5k at 300AD) and Ripniv (1,4k) [@chernysh1987molodova; @videiko2004trypillia; @magomedov2001chernyakhov].
+
+Across the `r format(sum(vapply(settlements_list, function (s) first_year_num(s) > 400 || last_year_num(s) >= 500, logical(1))), big.mark = ".")` mediaeval towns and strongholds (Table \ref{tab:medieval-towns}), urban populations reached their pre-Mongol height in 1200AD under the Rostislavichi and Romanovichi dynasties, led by Halych (30k across 200 ha), Volodymyr (22k), Zvenyhorod (10k), Lutsk (10k), Peremyshl (9k), Terebovlia (6,5k), Belz (6k) and Bakota (5,5k) [@tomenchuk2006halych; @petehyrych2006galicia; @tersky2006lutsk]. Following Batu Khan's winter campaign of 1240-1241AD, which sacked Halych (falling to 10k in 1250AD), Volodymyr (12k), Zvenyhorod (2,5k) and Iziaslavl (600), urban life reorganized around the unstormed cliff fortresses of Kremenets (4,5k in 1250AD, 5,5k in 1400AD) and Danyliv and the new royal capitals founded by King Daniel Romanovich at Kholm (9k in 1250AD, 12k in 1400AD) and Lviv (4k in 1250AD, 12k in 1400AD).
+
+# Methodology
+
+Across the 176,2k km² territory of Galicia, Volhynia, Podolia, Bukovina and Transcarpathia, archaeological excavations and chronicle records document `r format(length(settlements_list), big.mark = ".")` principal settlements between the Upper Palaeolithic (10000BC) and the post-Mongol Kingdom of Galicia-Volhynia (1250AD - 1400AD) [@krypyakevych1984galicia; @kotlyar1998galician; @vojtovych2011borders].
+
+## Population Estimation from Archaeological Evidence
+
+Population estimates for individual towns and villages draw on excavated site areas, medieval rampart circuits and post-Mongol destruction layers.
+
+For the prehistoric, Eneolithic and Early Iron Age periods (10000BC - 300AD), Upper Palaeolithic and Neolithic figures (10000BC - 5000BC) are based on the multilayered Dniester canyon and Tisza camps at Molodova I and V, Korman IV, Babin I, Voronovitsa, Korolevo and Kulychivka (110 - 220 inhabitants) and the Bug-Dniester and Linear Pottery (*LBK*) farming villages at Soroky, Bazkiv Ostriv and Nezvysko (280 - 420 inhabitants) [@chernysh1987molodova; @videiko2004trypillia]. Trypillia-Cucuteni estimates (3500BC) reflect the promontory and concentric settlements of the Upper and Middle Dniester, the Horyn flint-mining zone and the Southern Bug, including Stina (3k), Bilche-Zolote (Verteba Cave, 2,5k), Koshylivtsi (2,5k), Zalishchyky (2,2k), Nemyriv (2,2k), Bodaki (2k), Klishchiv (2k), Horodnytsia (1,8k) and Shypyntsi (1,8k) [@videiko2004trypillia]. Scythian West Podolian hillfort and Chernyakhov figures (500BC - 300AD) follow the 110 ha earthen rampart fort at Nemyriv (4,5k), Severynivka (2,5k) and Hryhorivka (2,2k), together with the Roman-era Chernyakhov, Lipitsa and Wielbark craft settlements at Lepesivka (1,5k), Ripniv II (1,4k), Bovshiv (1,2k) and Cherneliv-Ruskyi (1,1k) [@smirnova1990nemyriv; @magomedov2001chernyakhov].
+
+For Galician-Volhynian fortified towns (*gorodishcha*) and suburbs (*posady*, 800AD - 1240AD), following the urban archaeological studies of P. P. Tolochko [@tolochko1989goroda; @tolochko2001demography], A. V. Kuza [@kuza1989malye; @kuza1996gorodishcha], V. M. Petehyrych [@petehyrych2006galicia], B. P. Tomenchuk [@tomenchuk2006halych] and S. V. Tersky [@tersky2006lutsk], towns are divided into the inner princely citadel (*detinets*), outer rampart circuit (*okolnyi grad*) and unfortified artisan quarters (*posady* and *pidhoroddia*). Compact multi-rampart capitals such as Volodymyr (75 ha, 22k), Zvenyhorod (45 ha, 10k), Lutsk (40 ha, 10k), Peremyshl (38 ha, 9k), Kholm (36 ha, 8k in 1240AD), Terebovlia (30 ha, 6,5k), Belz (28 ha, 6k), Bakota (26 ha, 5,5k), Peresopnytsia (24 ha, 5k), Dorogobuzh-on-Horyn (22 ha, 4,5k), Kamianets (22 ha, 4k) and Kremenets (20 ha, 4k) reflect mean urban densities of 200 - 290 persons/ha across combined *detinets* and core *posad* areas. Conversely, sprawling settlements enclosing meadows, monasteries and river ports, notably Halych (*Krylos*, 200 ha, 30k, 150 persons/ha), Vasyliv (35 ha, 5k, 143 persons/ha) and the early tribal forts of Plisnesk (160 ha) and Stilsko (200 ha), had lower overall densities [@fylypchuk2012plisnesk; @tomenchuk2006halych].
+
+For the Mongol conquest and the Kingdom of Rus (1240AD - 1400AD), estimates reflect the 1240-1241AD destruction layers excavated at Iziaslavl (falling from 2,8k in 1200AD to 600 in 1250AD) [@karger1964iziaslavl], Kolodyazhyn (2,2k to 450), Zvenyhorod (10k to 2,5k), Halych (30k to 10k) and Volodymyr (22k to 12k), contrasted with the unconquered cliff citadels of Kremenets (4k in 1200AD to 4,5k in 1250AD and 5,5k in 1400AD) and Danyliv, and the new royal capitals at Kholm (12k in 1400AD) and Lviv (12k in 1400AD) [@kotlyar2002chronicle; @rappoport1967military].
+
+# Results
+
+## Summary by Chronological Horizon
+
+```{r tab-epoch-summary, echo=FALSE, results='asis'}
+cnt_prehist <- sum(vapply(settlements_list, function (s) first_year_num(s) <= -1000, logical(1)))
+cnt_classic <- sum(vapply(settlements_list, function (s) first_year_num(s) > -1000 && first_year_num(s) <= 400, logical(1)))
+cnt_med     <- sum(vapply(settlements_list, function (s) first_year_num(s) > 400 && first_year_num(s) <= 1240, logical(1)))
+cnt_late    <- sum(vapply(settlements_list, function (s) first_year_num(s) > 1240 && first_year_num(s) <= 1400, logical(1)))
+
+summary_df <- data.frame(
+  Horizon = c(
+    "I. Palaeolithic, Neolithic, Trypillia and Bronze Age (10000BC - 1000BC)",
+    "II. Early Iron Age, Scythian, Roman-Era and Antiquity (999BC - 400AD)",
+    "III. Early Slavonic and Pre-Mongol Kievan Rus (401AD - 1240AD)",
+    "IV. Post-Mongol Appanage and Early Lithuanian Transition (1241AD - 1400AD)",
+    "Total Gazetteer Settlements"
+  ),
+  First_Attested_Count = c(
+    format(cnt_prehist, big.mark = "."),
+    format(cnt_classic, big.mark = "."),
+    format(cnt_med, big.mark = "."),
+    format(cnt_late, big.mark = "."),
+    format(length(settlements_list), big.mark = ".")
+  ),
+  stringsAsFactors = FALSE
+)
+
+render_table_template(
+  summary_df,
+  list(
+    caption = paste0("Chronological distribution of the ", format(length(settlements_list), big.mark = "."), " catalogued settlements and archaeological habitation sites in ", "Galicia and Volhynia", " by horizon of earliest documented stratum (10000BC - 1400AD)."),
+    col_names = c("Chronological Horizon", "Attested Sites"),
+    label = "tab:epoch-summary",
+    font_size = "footnotesize"
+  )
+)
+```
+
+## Prehistoric, Classical and Early Slavonic Habitation Sites
+
+Table \ref{tab:prehistoric-classical} lists all `r format(sum(vapply(settlements_list, function (s) first_year_num(s) <= 400, logical(1))), big.mark = ".")` settlements and excavated habitation sites first attested between 10000BC and 400AD, giving geographic coordinates, occupied spans and up to five representative benchmark population estimates.
+
+```{r table-prehistoric-classical, echo=FALSE, results='asis'}
+sub_ancient <- Filter(function (s) first_year_num(s) <= 400, settlements_list)
+df_ancient <- data.frame(
+  col_1 = vapply(sub_ancient, function (s) as.character(s$name), character(1)),
+  col_2 = vapply(sub_ancient, fmt_other_names, character(1)),
+  col_3 = vapply(sub_ancient, function (s) fmt_coord_pair(s$coords), character(1)),
+  col_4 = vapply(sub_ancient, fmt_span, character(1)),
+  col_5 = vapply(sub_ancient, function (s) fmt_pop_series(s, -10000, 1400), character(1)),
+  stringsAsFactors = FALSE
+)
+render_table_template(
+  df_ancient,
+  list(
+    caption = paste0("Prehistoric, Eneolithic, Bronze Age, Iron Age and Roman-era settlements founded between 10000BC and 400AD in ", "Galicia and Volhynia", " (", format(length(sub_ancient), big.mark = "."), " entries)."),
+    label = "tab:prehistoric-classical",
+    col_names = c("Settlement / Site", "Alternative Names", "Coords", "Span", "Selected Benchmarks"),
+    font_size = "footnotesize",
+    scale_to_fit = FALSE,
+    span_columns = TRUE
+  )
+)
+```
+
+## Medieval Rus, Appanage and Fourteenth-Century Centres
+
+Table \ref{tab:medieval-towns} lists all `r format(sum(vapply(settlements_list, function (s) first_year_num(s) > 400 || last_year_num(s) >= 500, logical(1))), big.mark = ".")` settlements active between 500AD and 1400AD, pairing archaeological hillforts and fortified principality capitals with post-1240AD continuation toward the fifteenth century.
+
+```{r table-medieval-towns, echo=FALSE, results='asis'}
+sub_med <- Filter(function (s) first_year_num(s) > 400 || last_year_num(s) >= 500, settlements_list)
+df_med <- data.frame(
+  col_1 = vapply(sub_med, function (s) as.character(s$name), character(1)),
+  col_2 = vapply(sub_med, fmt_other_names, character(1)),
+  col_3 = vapply(sub_med, function (s) fmt_coord_pair(s$coords), character(1)),
+  col_4 = vapply(sub_med, fmt_span, character(1)),
+  col_5 = vapply(sub_med, function (s) fmt_pop_series(s, 401, 1400), character(1)),
+  stringsAsFactors = FALSE
+)
+render_table_template(
+  df_med,
+  list(
+    caption = paste0("Medieval Rus, Golden Horde and Grand Duchy of Lithuania transition settlements active from 500AD to 1400AD in ", "Galicia and Volhynia", " (", format(length(sub_med), big.mark = "."), " entries)."),
+    label = "tab:medieval-towns",
+    col_names = c("Settlement / Site", "Alternative Names", "Coords", "Span", "Selected Benchmarks"),
+    font_size = "footnotesize",
+    scale_to_fit = FALSE,
+    span_columns = TRUE
+  )
+)
+```
+
+# Sources
+
+::: {#refs}
+:::
+
+```{r crd_footnotes, echo=FALSE, results='asis'}
+emit_crd_footnotes()
+```

@@ -322,8 +322,8 @@ stage_intellte_resources <- function (arg0_target_dir = NULL, arg1_defines = NUL
     TEXINPUTS = new_tex
   )
 
-  #Also copy required LaTeX class/csl/logo assets into target_dir if missing
-  if (!is.null(target_dir) && dir.exists(target_dir) && dir.exists(skel_dir)) {
+  #Also copy required LaTeX class/csl/logo assets into target_dir unless intellte.no_local_stage is TRUE
+  if (!isTRUE(getOption("intellte.no_local_stage", FALSE)) && !is.null(target_dir) && dir.exists(target_dir) && dir.exists(skel_dir)) {
     asset_names <- c(
       "intellte.cls",
       "crd-mla-numeric.csl",

@@ -141,9 +141,23 @@ let sync_viscount_region = {
       let rel_path = rel_prefix ? `${rel_prefix}/${entry.name}` : entry.name;
 
       if (entry.isDirectory()) {
-        if (entry.name === "1.kriged_rasters" || entry.name === "2.population_rasters" || entry.name === "diagnostics_visual" || entry.name === "geojson" || entry.name === "images" || entry.name.endsWith("_files"))
-          continue;
-        if (entry.name === "_gis_cache") {
+        if (
+          entry.name === "1.kriged_rasters" ||
+          entry.name === "2.population_rasters" ||
+          entry.name === "diagnostics_visual" ||
+          entry.name === "geojson" ||
+          entry.name === "images" ||
+          entry.name === "censuses" ||
+          entry.name === "settlements" ||
+          entry.name === "subadmin" ||
+          entry.name === "scripts" ||
+          entry.name === "overlays_qa" ||
+          entry.name.startsWith("sites_") ||
+          entry.name.startsWith("papers_archive") ||
+          entry.name.startsWith("toponymy_") ||
+          entry.name.endsWith("_files")
+        ) continue;
+        if (rel_path.includes("_shared/gis/cache") || entry.name === "_gis_cache" || entry.name === "gis") {
           let subreg_abs = path.join(abs_path, "chapter_subregions");
           if (fs.existsSync(subreg_abs))
             sync_viscount_region.collectSyncableFiles(subreg_abs, `${rel_path}/chapter_subregions`, out);
@@ -152,12 +166,12 @@ let sync_viscount_region = {
         sync_viscount_region.collectSyncableFiles(abs_path, rel_path, out);
       } else if (entry.isFile()) {
         if (
-          /\.(Rmd|pdf|bib|json5|R|py|cls|csl|md)$/i.test(entry.name) ||
-          /_(?:settlements|summary|summary_cache|metadata|diagnostics|manifest|audit)\.json$/i.test(entry.name) ||
+          /\.(Rmd|pdf|bib|json5|R|py|md)$/i.test(entry.name) ||
+          /_(?:settlements|summary|summary_cache|metadata|diagnostics|manifest|audit|signoff)\.json$/i.test(entry.name) ||
           (rel_path.includes("/chapter_subregions/") && /\.geojson$/i.test(entry.name)) ||
           (/\.(png)$/i.test(entry.name) && (rel_path.includes("/figures/") || rel_path.startsWith("figures/") || entry.name.endsWith("_areal_mask.png")))
         ) {
-          if (entry.name === "template.tex") continue;
+          if (entry.name === "template.tex" || entry.name === "intellte-sample.bib" || entry.name === "intellte.cls" || entry.name === "crd-mla-numeric.csl" || entry.name === "crd_logo.png") continue;
           out.push({ abs: abs_path, rel: rel_path });
         }
       }
@@ -168,19 +182,67 @@ let sync_viscount_region = {
   },
 
 
-  /**
-   * Synchronises one Operation Viscount regional project from SVEA into Intellte (`papers/viscount/<concept_id>/`
-   * and `common/metadata/viscount/<concept_id>.json5`).
-   *
-   * @param {Object} arg0_options
-   *  @param {string} arg0_options.project - Viscount key (e.g. `"POLARIS"`) or concept id (`"project_polaris"`)
-   *  @param {string} [arg0_options.intellte_root]
-   *  @param {string} [arg0_options.svea_root="F:/Active Projects/Project 1509 - SVEA"]
-   *  @param {boolean} [arg0_options.build=false]
-   *
-   * @returns {Object} Sync summary
-   */
-  syncProject: function (arg0_options) {
+    /**
+     * Prunes stale files under `arg0_dst_paper_dir` absent from `arg1_synced_set` and removes
+     * empty directories bottom-up.
+     *
+     * @param {string} arg0_dir
+     * @param {string} arg1_rel_prefix
+     * @param {Set<string>} arg2_synced_set
+     *
+     * @returns {number} Count of deleted stale files
+     */
+    pruneDirectoryRecursive: function (arg0_dir, arg1_rel_prefix, arg2_synced_set) {
+      //Convert from parameters
+      let dir_path = arg0_dir;
+      let rel_prefix = arg1_rel_prefix || "";
+      let synced_set = arg2_synced_set;
+
+      //Declare local instance variables
+      let pruned = 0;
+
+      //Guard clauses
+      if (!fs.existsSync(dir_path)) return 0;
+
+      //Function body
+      let entries = fs.readdirSync(dir_path, { withFileTypes: true });
+      for (let i = 0; i < entries.length; i++) {
+        let ent = entries[i];
+        let abs_p = path.join(dir_path, ent.name);
+        let rel_p = rel_prefix ? `${rel_prefix}/${ent.name}` : ent.name;
+
+        if (ent.isDirectory()) {
+          pruned += sync_viscount_region.pruneDirectoryRecursive(abs_p, rel_p, synced_set);
+          let rem = fs.readdirSync(abs_p);
+          if (rem.length === 0) fs.rmdirSync(abs_p);
+        } else {
+          let norm_rel = rel_p.replace(/\\/g, "/");
+          if (!synced_set.has(norm_rel)) {
+            fs.unlinkSync(abs_p);
+            pruned++;
+          }
+        }
+      }
+
+      //Return statement
+      return pruned;
+    },
+
+
+    /**
+     * Synchronises one Operation Viscount regional project from SVEA into Intellte (`papers/viscount/<concept_id>/`
+     * and `common/metadata/viscount/<concept_id>.json5`).
+     *
+     * @param {Object} arg0_options
+     *  @param {string} arg0_options.project - Viscount key (e.g. `"POLARIS"`) or concept id (`"project_polaris"`)
+     *  @param {string} [arg0_options.intellte_root]
+     *  @param {string} [arg0_options.svea_root="F:/Active Projects/Project 1509 - SVEA"]
+     *  @param {boolean} [arg0_options.build=false]
+     *  @param {boolean} [arg0_options.prune=false]
+     *
+     * @returns {Object} Sync summary
+     */
+    syncProject: function (arg0_options) {
     //Convert from parameters
     let options = (arg0_options) ? arg0_options : {};
 
@@ -189,6 +251,9 @@ let sync_viscount_region = {
     let copied_count = 0;
     let intellte_root = path.resolve(options.intellte_root || path.resolve(__dirname, "../../.."));
     let project_arg = String(options.project || "").trim();
+    let prune_after = Boolean(options.prune);
+    let pruned_count = 0;
+    let pruned_versions = 0;
     let svea_root = path.resolve(options.svea_root || "F:/Active Projects/Project 1509 - SVEA");
     let viscount_reg_path = path.join(svea_root, "histmap/2.data_cleaning/population_Stadester/config/viscount_precedence.json5");
 
@@ -255,7 +320,31 @@ let sync_viscount_region = {
         copied_count++;
     }
 
-    //Sync shared regional helpers if present inside population_regional/_shared
+    if (prune_after) {
+      let synced_set = new Set();
+      for (let i = 0; i < files_to_sync.length; i++)
+        synced_set.add(files_to_sync[i].rel.replace(/\\/g, "/"));
+      pruned_count = sync_viscount_region.pruneDirectoryRecursive(dst_paper_dir, "", synced_set);
+    }
+
+    //Sync shared _intellte template directory & regional helpers if present
+    let intellte_shared_src = path.join(svea_root, "histmap/1.data_raw/population_regional/_intellte");
+    let intellte_shared_dst = path.join(intellte_root, "papers/viscount/_intellte");
+    if (fs.existsSync(intellte_shared_src)) {
+      let stack = [""];
+      while (stack.length > 0) {
+        let cur_rel = stack.pop();
+        let cur_abs = cur_rel ? path.join(intellte_shared_src, cur_rel) : intellte_shared_src;
+        let ents = fs.readdirSync(cur_abs, { withFileTypes: true });
+        for (let i = 0; i < ents.length; i++) {
+          let ent = ents[i];
+          let next_rel = cur_rel ? `${cur_rel}/${ent.name}` : ent.name;
+          if (ent.isDirectory()) stack.push(next_rel);
+          else if (ent.isFile() && sync_viscount_region.copyFileIfChanged(path.join(cur_abs, ent.name), path.join(intellte_shared_dst, next_rel)))
+            copied_count++;
+        }
+      }
+    }
     let shared_src = path.join(svea_root, "histmap/1.data_raw/population_regional/_shared");
     let shared_dst = path.join(intellte_root, "papers/viscount/_shared");
     if (fs.existsSync(shared_src)) {
@@ -353,18 +442,42 @@ let sync_viscount_region = {
       added_versions++;
     }
 
-    if (added_versions > 0 || !fs.existsSync(meta_path)) {
+    if (prune_after) {
+      let live_rmd_set = new Set(rmd_rel_files.map(function (arg0_r) { return `${concept_id}/${arg0_r}`; }));
+      let kept_versions = [];
+
+      for (let i = 0; i < existing_versions.length; i++) {
+        let v_obj = existing_versions[i];
+        let v_rmd = v_obj && v_obj.rmd_path ? String(v_obj.rmd_path).replace(/\\/g, "/") : "";
+
+        if (v_rmd && !live_rmd_set.has(v_rmd)) {
+          if (v_obj.version) {
+            let ver_slug = String(v_obj.version);
+            let rec_dir = path.join(intellte_root, "docs/records", concept_id, ver_slug);
+            let pub_dir = path.join(intellte_root, "docs/public/papers", concept_id, ver_slug);
+            if (fs.existsSync(rec_dir)) fs.rmSync(rec_dir, { force: true, recursive: true });
+            if (fs.existsSync(pub_dir)) fs.rmSync(pub_dir, { force: true, recursive: true });
+          }
+          pruned_versions++;
+        } else {
+          kept_versions.push(v_obj);
+        }
+      }
+      existing_proj.versions = kept_versions;
+    }
+
+    if (added_versions > 0 || pruned_versions > 0 || !fs.existsSync(meta_path)) {
       fs.mkdirSync(path.dirname(meta_path), { recursive: true });
       let out_obj = {};
       out_obj[concept_id] = existing_proj;
       fs.writeFileSync(meta_path, JSON.stringify(out_obj, null, 2), "utf8");
     }
 
-    console.log(`[sync_viscount_region] ${matched_proj.key} -> ${concept_id}: copied ${copied_count} changed file(s), ${added_versions} new version(s) registered.`);
+    console.log(`[sync_viscount_region] ${matched_proj.key} -> ${concept_id}: copied ${copied_count} changed file(s), pruned ${pruned_count} file(s), ${added_versions} added / ${pruned_versions} pruned version(s).`);
 
     if (build_after) {
-      if (copied_count === 0 && added_versions === 0 && !options.force) {
-        console.log(`[sync_viscount_region] 0 changed files for ${concept_id}; skipping redundant incremental rebuild (pass --force to override).`);
+      if (copied_count === 0 && added_versions === 0 && pruned_count === 0 && pruned_versions === 0 && !options.force) {
+        console.log(`[sync_viscount_region] 0 changed/pruned files for ${concept_id}; skipping redundant incremental rebuild (pass --force to override).`);
       } else {
         let pipeline_js = path.join(intellte_root, "core/framework/node/run_pipeline.js");
         let build_res = child_process.spawnSync(process.execPath, [pipeline_js, `--only=${concept_id}`], {
@@ -378,6 +491,8 @@ let sync_viscount_region = {
             concept_id: concept_id,
             copied_count: copied_count,
             meta_path: meta_path,
+            pruned_count: pruned_count,
+            pruned_versions: pruned_versions,
             success: false
           };
         }
@@ -390,6 +505,8 @@ let sync_viscount_region = {
       concept_id: concept_id,
       copied_count: copied_count,
       meta_path: meta_path,
+      pruned_count: pruned_count,
+      pruned_versions: pruned_versions,
       success: true
     };
   }
@@ -402,6 +519,7 @@ if (require.main === module) {
     build: Boolean(cli_args.build),
     force: Boolean(cli_args.force),
     project: cli_args.project,
+    prune: Boolean(cli_args.prune),
     svea_root: cli_args["svea-root"] || cli_args.svea_root
   });
   process.exit(res.success ? 0 : 1);

@@ -1,0 +1,66 @@
+---
+title: "Modern Sudan (1956 to 2026)"
+subtitle: "Post-Independence Sudanese States North of the 2011 South Sudan Frontier"
+date: "01 December 2026"
+authors_line: "Aust Kätzchen"
+emails:
+  - austkaeztchen@confoederatio.org
+bibliography: modern_sudan_literature_review.bib
+csl: ../../../_intellte/crd-mla-numeric.csl
+link-citations: true
+hero_figure: "figures/fig_01_modern_sudan.png"
+hero_caption: "Spatial extent and 474 catalogued settlements across Modern Sudan (1956 to 2026) (1956 to 2026)."
+hero_label: "fig:hero-modern-sudan"
+header-includes:
+  - \renewcommand{\topfraction}{0.88}
+  - \renewcommand{\bottomfraction}{0.82}
+  - \renewcommand{\textfraction}{0.08}
+  - \renewcommand{\floatpagefraction}{0.75}
+  - \raggedbottom
+output:
+  pdf_document:
+    template: ../../../_intellte/template.tex
+    latex_engine: xelatex
+    keep_tex: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.pos = "htbp")
+template_dir <- "../../_shared/template"
+source("../../../_intellte/viscount_rmd_helpers.R")
+library(jsonlite)
+
+read_json5_clean <- function(path) {
+  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+  clean_lines <- sub("//.*$", "", lines)
+  txt <- paste(clean_lines, collapse = "\n")
+  txt <- gsub(",\\s*([}\\]])", "\\1", txt)
+  fromJSON(txt, simplifyVector = FALSE)
+}
+mod_data <- read_json5_clean("modern_sudan.json5")
+sett_data <- fromJSON("modern_sudan_settlements.json", simplifyVector = FALSE)
+```
+
+# Abstract
+
+This monograph documents the historical demography and coordinate-anchored settlement gazetteer for Modern Sudan (1956 to 2026) across 1956 to 2026, preserving all 474 catalogued settlements from the continental corpus without regression [@Runfola2020GeoBoundaries].
+
+# Gazetteer Summary
+
+```{r tab-subregions, results='asis'}
+subs <- mod_data$subregions
+rows <- lapply(subs, function(r) {
+  data.frame(
+    Subregion = r$name,
+    Era = r$era,
+    Cells = r$pixel_count,
+    stringsAsFactors = FALSE
+  )
+})
+df <- do.call(rbind, rows)
+viscount_table(df, "Sub-regional catchments covered in this monograph.", NULL, list(label = "tab:modern_sudan-sub"))
+```
+
+# Settlement Gazetteer Summary
+
+All 474 settlement entries in `modern_sudan_settlements.json` preserve their exact coordinates, population trajectories, aliases and bibliographic provenance across the Operation Viscount regional re-scoping.

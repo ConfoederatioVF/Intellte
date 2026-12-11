@@ -220,6 +220,10 @@ class MarkdownRenderer {
 
     //Process LaTeX cross-references, citations, footnotes, <pdf src> tags, table HTML math and inline prose math
     body_md = this.stripLatexPaginationBlocks(body_md);
+    body_md = this.resolveRelativeFigureImages(body_md, {
+      artefact_base_url: artefact_base_url,
+      hero_figure: frontmatter.hero_figure
+    });
     body_md = this.resolveCrossReferences(body_md, Boolean(frontmatter.hero_figure), frontmatter.hero_label);
     body_md = this.resolveTableAndCaptionMarkdown(body_md);
     body_md = this.cleanHtmlInlineMath(body_md);
@@ -1146,6 +1150,52 @@ class MarkdownRenderer {
 
     //Return statement
     return updated_text;
+  }
+
+
+  /**
+   * Deduplicates GitHub-Markdown hero-figure fallback lines already rendered in the CRD header
+   * and rewrites remaining relative Markdown image paths (`figures/...`, `./figures/...`) onto `artefact_base_url`.
+   *
+   * @param {string} arg0_md_text - Markdown body text.
+   * @param {Object} [arg1_options] - Options (`artefact_base_url`, `hero_figure`).
+   * @return {string} Markdown text with deduplicated hero images and staged artefact image URLs.
+   */
+  resolveRelativeFigureImages (arg0_md_text, arg1_options) {
+    //Convert from parameters
+    let md_text = String(arg0_md_text || "");
+    let options = (arg1_options) ? arg1_options : {};
+
+    //Initialise options
+    let artefact_base_url = (options.artefact_base_url) ? String(options.artefact_base_url).replace(/\/+$/, "") : "";
+    let hero_base = (options.hero_figure) ? path.basename(String(options.hero_figure).trim()) : "";
+
+    //Declare local instance variables
+    let out_text = md_text;
+
+    //Guard clauses
+    if (!md_text) return "";
+
+    //Strip duplicate hero-figure Markdown fallback lines emitted for GitHub previews
+    if (hero_base) {
+      let escaped_hero = hero_base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      let hero_line_re = new RegExp(`^[ \\t]*!\\[[^\\]]*\\]\\(\\.?\\/?(?:[^)\\s]*\\/)?${escaped_hero}\\)[ \\t]*\\r?\\n?`, "gm");
+      out_text = out_text.replace(hero_line_re, "");
+    }
+
+    //Rewrite remaining relative Markdown image links onto staged /artefacts/... URLs
+    if (artefact_base_url) {
+      out_text = out_text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (arg0_m, arg1_alt, arg2_src) => {
+        let raw_src = String(arg2_src || "").trim();
+        if (!raw_src || raw_src.startsWith("/") || raw_src.startsWith("http://") || raw_src.startsWith("https://") || raw_src.startsWith("data:")) {
+          return arg0_m;
+        }
+        return `![${arg1_alt}](${artefact_base_url}/${path.basename(raw_src)})`;
+      });
+    }
+
+    //Return statement
+    return out_text;
   }
 
 

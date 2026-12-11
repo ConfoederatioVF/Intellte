@@ -1,0 +1,71 @@
+---
+title: "Ancient Afghanistan, Bactria and Arachosia"
+subtitle: "Holocene, Oxus Civilisation, Achaemenid, Greco-Bactrian and Kushan Demography (10000BC to 632AD)"
+date: "01 December 2026"
+authors_line: "Aust Kätzchen"
+emails:
+  - austkaeztchen@confoederatio.org
+bibliography: ancient_afghanistan_bactria_literature_review.bib
+csl: ../../../_intellte/crd-mla-numeric.csl
+link-citations: true
+hero_figure: "figures/fig1_ancient_afghanistan_bactria.png"
+hero_caption: "Transferred Afghanistan catchments and 351 catalogued settlements consolidated from Operation Viscount into Project SARAY (-10000 to 632)."
+hero_label: "fig:hero-ancient-afghanistan-bactria"
+header-includes:
+  - \renewcommand{\topfraction}{0.88}
+  - \renewcommand{\bottomfraction}{0.82}
+  - \renewcommand{\textfraction}{0.08}
+  - \renewcommand{\floatpagefraction}{0.75}
+  - \raggedbottom
+output:
+  pdf_document:
+    template: ../../../_intellte/template.tex
+    latex_engine: xelatex
+    keep_tex: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.pos = "htbp")
+template_dir <- "../../_shared/template"
+source("../../../_intellte/viscount_rmd_helpers.R")
+library(jsonlite)
+
+read_json5_clean <- function(path) {
+  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+  clean_lines <- sub("//.*$", "", lines)
+  txt <- paste(clean_lines, collapse = "\n")
+  txt <- gsub(",\\s*([}\\]])", "\\1", txt)
+  fromJSON(txt, simplifyVector = FALSE)
+}
+mod_data <- read_json5_clean("ancient_afghanistan_bactria.json5")
+sett_data <- fromJSON("ancient_afghanistan_bactria_settlements.json", simplifyVector = FALSE)
+```
+
+# Abstract
+
+This monograph consolidates the historical demographic gazetteer and sub-regional areal population series for Afghanistan within Project SARAY across -10000 to 632, integrating 351 coordinate-anchored settlements transferred cleanly from Project HANDBOOK [@Bosworth2007Historic]. Spatial allocation separates the Hindu Kush and Bactrian Oxus slope (8943 cells at 5-arcminute resolution) from the Kabul, Aria, Helmand and Arachosia oasis basins (59 cells), conserving mass along cross-border Khorasan and Sistan frontiers.
+
+# Sub-Regional Population Synthesis
+
+```{r tab-subregions, results='asis'}
+regs <- mod_data$regions
+rows <- lapply(names(regs), function(k) {
+  r <- regs[[k]]
+  yrs <- sort(as.integer(names(r$population)))
+  p0 <- r$population[[as.character(yrs[1])]]
+  p1 <- r$population[[as.character(yrs[length(yrs)])]]
+  data.frame(
+    Subregion = r$name,
+    Cells = r$pixel_count,
+    Start = viscount_fmt_pop(p0),
+    End = viscount_fmt_pop(p1),
+    stringsAsFactors = FALSE
+  )
+})
+df <- do.call(rbind, rows)
+viscount_table(df, "Sub-regional population totals transferred to Project SARAY.", NULL, list(label = "tab:ancient_afghanistan_bactria-sub"))
+```
+
+# Evidence and Settlement Gazetteer
+
+The paired JSON gazetteer (`ancient_afghanistan_bactria_settlements.json`) retains all 351 archaeological and historical settlements inside Afghanistan with exact source attributions, coordinates and time series inherited from the prior continental corpus without regression.

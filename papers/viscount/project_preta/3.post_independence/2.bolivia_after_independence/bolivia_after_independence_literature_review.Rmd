@@ -6,21 +6,21 @@ authors_line: "Aust Kätzchen"
 emails:
   - austkaeztchen@confoederatio.org
 bibliography: bolivia_after_independence_literature_review.bib
-csl: ../../_shared/template/crd-mla-numeric.csl
+csl: ../../../_intellte/crd-mla-numeric.csl
 link-citations: true
 hero_figure: "figures/fig1_bolivia_after_independence_spatial.png"
 hero_caption: "Spatial distribution of 410 catalogued settlements and nine administrative departments across Bolivia (1,12M km²) from 1825AD to 2026AD, illustrating the structural shift from Altiplano mining centres and historic cantons to eastern lowland agricultural frontiers."
 hero_label: "fig:hero-spatial"
 output:
   pdf_document:
-    template: ../../_shared/template/template.tex
+    template: ../../../_intellte/template.tex
     latex_engine: xelatex
     keep_tex: false
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.align = "center", out.width = "100%")
-source("../../_shared/template/viscount_rmd_helpers.R")
+source("../../../_intellte/viscount_rmd_helpers.R")
 library(jsonlite)
 
 read_json_file <- function (arg0_path) {
@@ -112,19 +112,16 @@ df_bench <- data.frame(
   Year = paste0(bench_years, "AD"),
   Authority = auth_labels,
   Population = vapply(bench_years, function (y) viscount_fmt_pop(mod_data$summary$headline_population_by_benchmark[[y]]), character(1)),
-  HighlandShare = vapply(bench_years, function (y) {
-    p_lp <- as.numeric(mod_data$regions$bol_la_paz$population[[y]])
-    p_or <- as.numeric(mod_data$regions$bol_oruro$population[[y]])
-    p_po <- as.numeric(mod_data$regions$bol_potosi$population[[y]])
-    p_tot <- as.numeric(mod_data$summary$headline_population_by_benchmark[[y]])
-    paste0(viscount_fmt_number((p_lp + p_or + p_po) / p_tot * 100, 1L), "%")
-  }, character(1)),
-  LowlandShare = vapply(bench_years, function (y) {
+  SantaCruzShare = vapply(bench_years, function (y) {
     p_sc <- as.numeric(mod_data$regions$bol_santa_cruz$population[[y]])
+    p_tot <- as.numeric(mod_data$summary$headline_population_by_benchmark[[y]])
+    paste0(viscount_fmt_number(p_sc / p_tot * 100, 1L), "%")
+  }, character(1)),
+  BeniPandoShare = vapply(bench_years, function (y) {
     p_be <- as.numeric(mod_data$regions$bol_el_beni$population[[y]])
     p_pa <- as.numeric(mod_data$regions$bol_pando$population[[y]])
     p_tot <- as.numeric(mod_data$summary$headline_population_by_benchmark[[y]])
-    paste0(viscount_fmt_number((p_sc + p_be + p_pa) / p_tot * 100, 1L), "%")
+    paste0(viscount_fmt_number((p_be + p_pa) / p_tot * 100, 1L), "%")
   }, character(1)),
   Density = vapply(bench_years, function (y) {
     p_tot <- as.numeric(mod_data$summary$headline_population_by_benchmark[[y]])
@@ -135,8 +132,8 @@ df_bench <- data.frame(
 
 viscount_table(
   df_bench,
-  "Headline demographic benchmarks, institutional authorities, regional population shares and gross density across Bolivia from 1825AD to 2026AD.",
-  c("Benchmark Year", "Census / Authority", "National Population", "Altiplano Share", "Lowland Share", "Density (per km²)"),
+  "Headline demographic benchmarks, institutional authorities, lowland departmental shares and gross density across Amazonian Bolivia from 1825AD to 2026AD.",
+  c("Benchmark Year", "Census / Authority", "Lowland Population", "Santa Cruz Share", "Beni & Pando Share", "Density (per km²)"),
   list(label = "tab:national-benchmarks", font_size = "footnotesize")
 )
 ```
@@ -499,3 +496,8 @@ Historical demographic analysis of post-independence Bolivia is subject to sever
 # Sources
 
 <div id="refs"></div>
+
+
+## Territorial Scope Note (Project QUIPU Transfer / Amazonian Bolivia Only)
+
+In the Operation Viscount regional harmonisation, all Andean/Coastal Peru and Western/Andean Bolivia (La Paz, Oruro, Potosí, Cochabamba, Chuquisaca, Tarija) sub-regions and settlements belong to Project QUIPU, whilst Amazonian Bolivia (Beni, Pando, Santa Cruz) and Amazonian Peru (Loreto, Ucayali, Madre de Dios, San Martín, Amazonas) remain cleanly anchored in Project PRETA.

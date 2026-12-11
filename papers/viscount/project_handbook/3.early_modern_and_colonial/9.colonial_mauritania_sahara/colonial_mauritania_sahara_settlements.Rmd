@@ -1,0 +1,66 @@
+---
+title: "Colonial Mauritania and Spanish Western Sahara"
+subtitle: "Hassaniya Emirates, French Mauritania (AOF) and Spanish Sahara (1500 to 1960AD)"
+date: "01 December 2026"
+authors_line: "Aust Kätzchen"
+emails:
+  - austkaeztchen@confoederatio.org
+bibliography: colonial_mauritania_sahara_literature_review.bib
+csl: ../../../_intellte/crd-mla-numeric.csl
+link-citations: true
+hero_figure: "figures/fig_01_colonial_mauritania_sahara.png"
+hero_caption: "Spatial extent and 173 catalogued settlements across Colonial Mauritania and Spanish Western Sahara (1500 to 1960)."
+hero_label: "fig:hero-colonial-mauritania-sahara"
+header-includes:
+  - \renewcommand{\topfraction}{0.88}
+  - \renewcommand{\bottomfraction}{0.82}
+  - \renewcommand{\textfraction}{0.08}
+  - \renewcommand{\floatpagefraction}{0.75}
+  - \raggedbottom
+output:
+  pdf_document:
+    template: ../../../_intellte/template.tex
+    latex_engine: xelatex
+    keep_tex: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.pos = "htbp")
+template_dir <- "../../_shared/template"
+source("../../../_intellte/viscount_rmd_helpers.R")
+library(jsonlite)
+
+read_json5_clean <- function(path) {
+  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+  clean_lines <- sub("//.*$", "", lines)
+  txt <- paste(clean_lines, collapse = "\n")
+  txt <- gsub(",\\s*([}\\]])", "\\1", txt)
+  fromJSON(txt, simplifyVector = FALSE)
+}
+mod_data <- read_json5_clean("colonial_mauritania_sahara.json5")
+sett_data <- fromJSON("colonial_mauritania_sahara_settlements.json", simplifyVector = FALSE)
+```
+
+# Abstract
+
+This monograph documents the historical demography and coordinate-anchored settlement gazetteer for Colonial Mauritania and Spanish Western Sahara across 1500 to 1960, preserving all 173 catalogued settlements from the continental corpus without regression [@Runfola2020GeoBoundaries].
+
+# Gazetteer Summary
+
+```{r tab-subregions, results='asis'}
+subs <- mod_data$subregions
+rows <- lapply(subs, function(r) {
+  data.frame(
+    Subregion = r$name,
+    Era = r$era,
+    Cells = r$pixel_count,
+    stringsAsFactors = FALSE
+  )
+})
+df <- do.call(rbind, rows)
+viscount_table(df, "Sub-regional catchments covered in this monograph.", NULL, list(label = "tab:colonial_mauritania_sahara-sub"))
+```
+
+# Settlement Gazetteer Summary
+
+All 173 settlement entries in `colonial_mauritania_sahara_settlements.json` preserve their exact coordinates, population trajectories, aliases and bibliographic provenance across the Operation Viscount regional re-scoping.

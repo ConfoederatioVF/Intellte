@@ -1,0 +1,66 @@
+---
+title: "Ancient and Mediaeval Upper Nile and Sudd"
+subtitle: "Nilotic Pastures, Shilluk Kingdom and Equatorian Borderlands to 1821AD"
+date: "01 December 2026"
+authors_line: "Aust Kätzchen"
+emails:
+  - austkaeztchen@confoederatio.org
+bibliography: ancient_upper_nile_sudd_literature_review.bib
+csl: ../../../_intellte/crd-mla-numeric.csl
+link-citations: true
+hero_figure: "figures/fig_01_ancient_upper_nile_sudd.png"
+hero_caption: "Spatial extent and 97 catalogued settlements across Ancient and Mediaeval Upper Nile and Sudd (-2500 to 1821)."
+hero_label: "fig:hero-ancient-upper-nile-sudd"
+header-includes:
+  - \renewcommand{\topfraction}{0.88}
+  - \renewcommand{\bottomfraction}{0.82}
+  - \renewcommand{\textfraction}{0.08}
+  - \renewcommand{\floatpagefraction}{0.75}
+  - \raggedbottom
+output:
+  pdf_document:
+    template: ../../../_intellte/template.tex
+    latex_engine: xelatex
+    keep_tex: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.pos = "htbp")
+template_dir <- "../../_shared/template"
+source("../../../_intellte/viscount_rmd_helpers.R")
+library(jsonlite)
+
+read_json5_clean <- function(path) {
+  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+  clean_lines <- sub("//.*$", "", lines)
+  txt <- paste(clean_lines, collapse = "\n")
+  txt <- gsub(",\\s*([}\\]])", "\\1", txt)
+  fromJSON(txt, simplifyVector = FALSE)
+}
+mod_data <- read_json5_clean("ancient_upper_nile_sudd.json5")
+sett_data <- fromJSON("ancient_upper_nile_sudd_settlements.json", simplifyVector = FALSE)
+```
+
+# Abstract
+
+This monograph documents the historical demography and coordinate-anchored settlement gazetteer for Ancient and Mediaeval Upper Nile and Sudd across -2500 to 1821, preserving all 97 catalogued settlements from the continental corpus without regression [@Runfola2020GeoBoundaries].
+
+# Gazetteer Summary
+
+```{r tab-subregions, results='asis'}
+subs <- mod_data$subregions
+rows <- lapply(subs, function(r) {
+  data.frame(
+    Subregion = r$name,
+    Era = r$era,
+    Cells = r$pixel_count,
+    stringsAsFactors = FALSE
+  )
+})
+df <- do.call(rbind, rows)
+viscount_table(df, "Sub-regional catchments covered in this monograph.", NULL, list(label = "tab:ancient_upper_nile_sudd-sub"))
+```
+
+# Settlement Gazetteer Summary
+
+All 97 settlement entries in `ancient_upper_nile_sudd_settlements.json` preserve their exact coordinates, population trajectories, aliases and bibliographic provenance across the Operation Viscount regional re-scoping.

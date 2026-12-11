@@ -7,7 +7,7 @@ emails:
   - austkaeztchen@confoederatio.org
 
 bibliography: early_islamic_caliphate_literature_review.bib
-csl: ../../_shared/template/crd-mla-numeric.csl
+csl: ../../../_intellte/crd-mla-numeric.csl
 link-citations: true
 
 hero_figure: "figures/fig1_early_islamic_caliphate_spatial.png"
@@ -25,14 +25,14 @@ header-includes:
 
 output:
   pdf_document:
-    template: ../../_shared/template/template.tex
+    template: ../../../_intellte/template.tex
     latex_engine: xelatex
     keep_tex: false
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
-source("../../_shared/template/viscount_rmd_helpers.R")
+source("../../../_intellte/viscount_rmd_helpers.R")
 
 summary_cache <- jsonlite::fromJSON("early_islamic_caliphate_summary_cache.json", simplifyVector = FALSE)
 settlements_raw <- jsonlite::fromJSON("early_islamic_caliphate_settlements.json", simplifyVector = FALSE)
@@ -63,6 +63,9 @@ all_entries <- unname(settlements_raw)
 n_jurisdictions <- length(unique(vapply(all_entries, function (e) as.character(e$country), character(1))))
 n_candidates <- as.integer(summary_cache$ledger_included) + as.integer(summary_cache$ledger_excluded)
 country_counts <- table(vapply(all_entries, function (e) as.character(e$country), character(1)))
+country_count_safe <- function (arg0_ctry) {
+  if (arg0_ctry %in% names(country_counts)) as.integer(country_counts[[arg0_ctry]]) else 0L
+}
 
 get_pop_val <- function (arg0_entry, arg1_yr) {
   pop_list <- arg0_entry$population
@@ -328,7 +331,7 @@ Third, Byzantine Anatolia, Thughur and Cyprus (788.963 km²) traced a clear U-sh
 
 Fourth, Misr, North Africa and the Arabian Peninsula exhibited steady, lower-amplitude growth rooted in ecological continuity. Misr (1M km² gross, though packed into the Nile floodplain and Delta) increased 18,6% from 4,85M in 632AD to 5,75M in 1000AD, anchored by Fustat's expansion into a Nile entrepôt under Tulunid, Ikhshidid and early Fatimid rule [@Isoldi2026Confluent; @Maghraby2025Arab]. Ifriqiya, Tripolitania and Barqa (1,78M km²) expanded 31,6% from 2,09M to 2,75M around Kairouan, Tunis, Mahdiyya and Tripoli, while Al-Maghrib al-Aqsa and al-Awsat (3M km²) recorded the largest proportional gain of any division (+40,7%, from 2,95M to 4,15M) as Idrisi Fez, Sijilmasa and Tahert integrated Atlas agriculture with trans-Saharan caravan trade [@Bosworth2007Historic; @Allahham2025Untold]. Finally, Al-Hijaz, Najd, Al-Yaman and Oman (2,79M km²) rose gently by 17,7% from 3,1M to 3,65M, sustained by Meccan and Medinan pilgrimage provisioning, Yemeni highland terraces and *falaj*-fed Omani oases [@Yuksel2024Mecca; @Biezeveld2025Quantifyin].
 
-Within the `r fmt_eu_int(summary_cache$settlement_count)`-site settlement gazetteer, active individually assessed centres expanded from `r fmt_eu_int(gs_632$n_active)` cities housing `r viscount_fmt_pop(gs_632$total_pop)` inhabitants in 632AD (mean `r fmt_eu_int(gs_632$mean_pop)`) to `r fmt_eu_int(gs_750$n_active)` active centres housing `r viscount_fmt_pop(gs_750$total_pop)` in 750AD following the Rashidun and Umayyad foundation wave, `r fmt_eu_int(gs_850$n_active)` active centres housing `r viscount_fmt_pop(gs_850$total_pop)` at the 850AD Abbasid zenith (mean `r fmt_eu_int(gs_850$mean_pop)`) and `r fmt_eu_int(gs_1000$n_active)` centres housing `r viscount_fmt_pop(gs_1000$total_pop)` in 1000AD (mean `r fmt_eu_int(gs_1000$mean_pop)`). Over the whole period, these individually assessed cities account for `r fmt_eu_dec(gs_632$total_pop / as.numeric(summary_cache$headline_series[["632"]]) * 100, 1)`% of total regional population in 632AD, climbing to `r fmt_eu_dec(gs_850$total_pop / as.numeric(summary_cache$headline_series[["850"]]) * 100, 1)`% in 850AD and `r fmt_eu_dec(gs_1000$total_pop / as.numeric(summary_cache$headline_series[["1000"]]) * 100, 1)`% in 1000AD, reflecting the sustained rise of early Islamic metropolises across Turkey (`r fmt_eu_int(country_counts[["Turkey"]])` centres), Iran (`r fmt_eu_int(country_counts[["Iran"]])`), Egypt (`r fmt_eu_int(country_counts[["Egypt"]])`), Iraq (`r fmt_eu_int(country_counts[["Iraq"]])`), Afghanistan (`r fmt_eu_int(country_counts[["Afghanistan"]])`) and Syria (`r fmt_eu_int(country_counts[["Syria"]])`).
+Within the `r fmt_eu_int(summary_cache$settlement_count)`-site settlement gazetteer, active individually assessed centres expanded from `r fmt_eu_int(gs_632$n_active)` cities housing `r viscount_fmt_pop(gs_632$total_pop)` inhabitants in 632AD (mean `r fmt_eu_int(gs_632$mean_pop)`) to `r fmt_eu_int(gs_750$n_active)` active centres housing `r viscount_fmt_pop(gs_750$total_pop)` in 750AD following the Rashidun and Umayyad foundation wave, `r fmt_eu_int(gs_850$n_active)` active centres housing `r viscount_fmt_pop(gs_850$total_pop)` at the 850AD Abbasid zenith (mean `r fmt_eu_int(gs_850$mean_pop)`) and `r fmt_eu_int(gs_1000$n_active)` centres housing `r viscount_fmt_pop(gs_1000$total_pop)` in 1000AD (mean `r fmt_eu_int(gs_1000$mean_pop)`). Over the whole period, these individually assessed cities account for `r fmt_eu_dec(gs_632$total_pop / as.numeric(summary_cache$headline_series[["632"]]) * 100, 1)`% of total regional population in 632AD, climbing to `r fmt_eu_dec(gs_850$total_pop / as.numeric(summary_cache$headline_series[["850"]]) * 100, 1)`% in 850AD and `r fmt_eu_dec(gs_1000$total_pop / as.numeric(summary_cache$headline_series[["1000"]]) * 100, 1)`% in 1000AD, reflecting the sustained rise of early Islamic metropolises across Turkey (`r fmt_eu_int(country_count_safe("Turkey"))` centres), Iran (`r fmt_eu_int(country_count_safe("Iran"))`), Egypt (`r fmt_eu_int(country_count_safe("Egypt"))`), Iraq (`r fmt_eu_int(country_count_safe("Iraq"))`), Syria (`r fmt_eu_int(country_count_safe("Syria"))`) and Morocco (`r fmt_eu_int(country_count_safe("Morocco"))`).
 
 Equally instructive is the geographic breadth of the major urban network between 650AD and 1000AD. Rather than concentrating exclusively in a single imperial capital, cities assessed in the gazetteer distributed along four interconnected corridors: the Tigris-Euphrates axis (Baghdad, Samarra, Basra, Kufa, Wasit, Mosul, Al-Mada'in, Raqqa, Amid), the Nile-Levantine littoral (Fustat, Al-Qahira, Alexandria, Tinnis, Damascus, Aleppo, Antioch, Jerusalem, Ramla, Tyre), the Iranian-Khorasani-Afghan plateau (Rayy, Nishapur, Isfahan, Shiraz, Hamadan, Jurjan, Ahvaz, Ardabil, Siraf, Balkh, Herat, Zaranj, Ghazni) and the Maghrib-Hijaz-Indian Ocean network (Kairouan, Fez, Tunis, Al-Mahdiyya, Tahert, Tripoli, Mecca, Medina, Sanaa, Zabid, Sohar) [@Bosworth2007Historic; @Yuksel2024Mecca; @Allahham2025Untold]. By 1000AD, this multipolar urban grid proved durable enough to weather the fragmentation of Abbasid central authority into Buyid, Fatimid, Samanid and Byzantine successor spheres without reversing long-term demographic growth outside lower Iraq.
 
@@ -419,3 +422,8 @@ viscount_table(
 
 ::: {#refs}
 :::
+
+
+## Territorial Scope Note (Project SARAY Transfer)
+
+In the Operation Viscount regional harmonisation, all settlements and sub-regional areal masks falling inside Afghanistan have been transferred out of Project HANDBOOK into Project SARAY with mass-conserving kriged scaling across cross-border Iranian and Khorasani frontier catchments.

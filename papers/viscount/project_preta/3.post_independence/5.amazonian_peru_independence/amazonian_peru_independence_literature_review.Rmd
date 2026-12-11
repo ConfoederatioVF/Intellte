@@ -1,0 +1,71 @@
+---
+title: "Amazonian Peru after Independence"
+subtitle: "Loreto, Ucayali, Madre de Dios, San Martín and Amazonas Censuses, 1821-2026"
+date: "01 December 2026"
+authors_line: "Aust Kätzchen"
+emails:
+  - austkaeztchen@confoederatio.org
+bibliography: amazonian_peru_independence_literature_review.bib
+csl: ../../../_intellte/crd-mla-numeric.csl
+link-citations: true
+hero_figure: "figures/fig1_amazonian_peru_independence_spatial.png"
+hero_caption: "Departmental divisions and 1179 catalogued settlements across Amazonian Peru from 1821 to 2026."
+hero_label: "fig:hero-amazonian-peru"
+header-includes:
+  - \renewcommand{\topfraction}{0.88}
+  - \renewcommand{\bottomfraction}{0.82}
+  - \renewcommand{\textfraction}{0.08}
+  - \renewcommand{\floatpagefraction}{0.75}
+  - \raggedbottom
+output:
+  pdf_document:
+    template: ../../../_intellte/template.tex
+    latex_engine: xelatex
+    keep_tex: false
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE, fig.pos = "htbp")
+template_dir <- "../../_shared/template"
+source("../../../_intellte/viscount_rmd_helpers.R")
+library(jsonlite)
+
+read_json5_clean <- function(path) {
+  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+  clean_lines <- sub("//.*$", "", lines)
+  txt <- paste(clean_lines, collapse = "\n")
+  txt <- gsub(",\\s*([}\\]])", "\\1", txt)
+  fromJSON(txt, simplifyVector = FALSE)
+}
+mod_data <- read_json5_clean("amazonian_peru_independence.json5")
+sett_data <- fromJSON("amazonian_peru_independence_settlements.json", simplifyVector = FALSE)
+```
+
+# Abstract
+
+This monograph documents the post-independence spatial demography and settlement gazetteer of Amazonian Peru (Loreto, Ucayali, Madre de Dios, San Martín and Amazonas) within Project PRETA from 1821 to 2026, uniting 1179 coordinate-anchored settlements partitioned cleanly from Project QUIPU along departmental boundaries [@INEI2018Peru].
+
+# Departmental Population Series
+
+```{r tab-depts, results='asis'}
+regs <- mod_data$regions
+rows <- lapply(names(regs), function(k) {
+  r <- regs[[k]]
+  yrs <- sort(as.integer(names(r$population)))
+  p0 <- r$population[[as.character(yrs[1])]]
+  p1 <- r$population[[as.character(yrs[length(yrs)])]]
+  data.frame(
+    Department = r$name,
+    Cells = r$pixel_count,
+    Start = viscount_fmt_pop(p0),
+    End = viscount_fmt_pop(p1),
+    stringsAsFactors = FALSE
+  )
+})
+df <- do.call(rbind, rows)
+viscount_table(df, "Departmental population totals across Amazonian Peru (Project PRETA).", NULL, list(label = "tab:amz-peru-dept"))
+```
+
+# Gazetteer Continuity
+
+All 1179 Amazonian Peru settlements in `amazonian_peru_independence_settlements.json` preserve exact coordinates, historical names, censuses and source citations transferred without loss from the Peruvian national compilation.

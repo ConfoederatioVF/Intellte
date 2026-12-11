@@ -10,12 +10,12 @@ hero_figure: "figures/fig1_preta_macro_zones.png"
 hero_caption: "Spatial domain and macro-regional divisions of PRETA across Amazonia, extra-Amazonian Brazil, Bolivia, Paraguay and the Guianas from 10000BC to 2026AD."
 hero_label: "fig:hero-areal"
 bibliography: studies_on_population.bib
-csl: _shared/template/crd-mla-numeric.csl
+csl: ../_intellte/crd-mla-numeric.csl
 link-citations: true
 output:
   pdf_document:
     latex_engine: xelatex
-    template: _shared/template/template.tex
+    template: ../_intellte/template.tex
     keep_tex: false
   github_document:
     html_preview: false
@@ -31,7 +31,7 @@ knitr::opts_chunk$set(
   fig.align = "center",
   out.width = "100%"
 )
-source("_shared/template/viscount_rmd_helpers.R")
+source("../_intellte/viscount_rmd_helpers.R")
 library(jsonlite)
 ```
 
@@ -206,40 +206,49 @@ json_files <- c(
   "1.pre_columbian/3.northeastern_brazil/northeastern_brazil.json5",
   "1.pre_columbian/4.southern_brazil/southern_brazil.json5",
   "1.pre_columbian/5.guyana/guyana.json5",
-  "1.pre_columbian/6.bolivian_highlands/bolivian_highlands.json5",
   "2.colonial/1.colonial_brazil/colonial_brazil.json5",
   "2.colonial/2.colonial_guyana/colonial_guyana.json5",
   "2.colonial/3.colonial_paraguay/colonial_paraguay.json5",
   "2.colonial/4.colonial_spanish_amazon/colonial_spanish_amazon.json5",
-  "2.colonial/5.colonial_upper_peru_charcas/colonial_upper_peru_charcas.json5",
   "3.post_independence/1.brazil_after_independence/brazil_after_independence.json5",
   "3.post_independence/2.bolivia_after_independence/bolivia_after_independence.json5",
   "3.post_independence/3.paraguay_after_independence/paraguay_after_independence.json5",
-  "3.post_independence/4.guianas_post_1815/guianas_post_1815.json5"
+  "3.post_independence/4.guianas_post_1815/guianas_post_1815.json5",
+  "3.post_independence/5.amazonian_peru_independence/amazonian_peru_independence.json5"
 )
 
 mod_names <- c(
   "1. Eastern Amazon Basin", "2. Western Amazon Basin", "3. North-Eastern Brazil",
-  "4. Southern Brazil", "5. Pre-Columbian Guianas", "6. Bolivian Highlands",
-  "7. Colonial Brazil", "8. Colonial Guianas", "9. Colonial Paraguay",
-  "10. Colonial Spanish Amazon", "11. Colonial Upper Peru (Charcas)",
-  "12. Brazil post-1822", "13. Bolivia post-1825", "14. Paraguay post-1811",
-  "15. Guianas post-1815"
+  "4. Southern Brazil", "5. Pre-Columbian Guianas",
+  "6. Colonial Brazil", "7. Colonial Guianas", "8. Colonial Paraguay",
+  "9. Colonial Spanish Amazon",
+  "10. Brazil post-1822", "11. Amazonian Bolivia post-1825", "12. Paraguay post-1811",
+  "13. Guianas post-1815", "14. Amazonian Peru post-1821"
 )
 
 spans <- c(
-  "10000BC-1542AD", "10000BC-1542AD", "10000BC-1500AD", "10000BC-1500AD", "10000BC-1595AD", "10000BC-1535AD",
-  "1500AD-1822AD", "1595AD-1815AD", "1537AD-1811AD", "1542AD-1825AD", "1535AD-1825AD",
-  "1822AD-2026AD", "1825AD-2026AD", "1811AD-2026AD", "1815AD-2026AD"
+  "10000BC-1542AD", "10000BC-1542AD", "10000BC-1500AD", "10000BC-1500AD", "10000BC-1595AD",
+  "1500AD-1822AD", "1595AD-1815AD", "1537AD-1811AD", "1542AD-1825AD",
+  "1822AD-2026AD", "1825AD-2026AD", "1811AD-2026AD", "1815AD-2026AD", "1821AD-2026AD"
 )
 
-areas <- character(15)
-pts <- integer(15)
-inits <- character(15)
-peaks <- character(15)
+read_json5_clean <- function(path) {
+  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+  text <- paste(lines, collapse = "\n")
+  text <- gsub("(?m)^\\s*//.*$", "", text, perl = TRUE)
+  text <- gsub("/\\*.*?\\*/", "", text, perl = TRUE)
+  text <- gsub(",\\s*([}\\]])", "\\1", text, perl = TRUE)
+  fromJSON(text, simplifyVector = FALSE)
+}
+
+n_mods <- length(json_files)
+areas <- character(n_mods)
+pts <- integer(n_mods)
+inits <- character(n_mods)
+peaks <- character(n_mods)
 
 for (i in seq_along(json_files)) {
-  d <- fromJSON(json_files[i])
+  d <- read_json5_clean(json_files[i])
   areas[i] <- paste0(viscount_fmt_number(d[["total_area_km2"]] / 1e6, 2L), "M km²")
   summ <- d[["summary"]][["headline_population_by_benchmark"]]
   pts[i] <- length(summ)
@@ -260,7 +269,7 @@ df_arch <- data.frame(
 
 viscount_table(
   df_arch,
-  "Architecture of the fifteen constituent research monographs in PRETA.",
+  "Architecture of the fourteen constituent research monographs in PRETA.",
   c("Research Module", "Chronological Span", "Territorial Extent", "Benchmarks", "Initial Count", "Peak Population"),
   list(font_size = "scriptsize")
 )
@@ -512,3 +521,8 @@ Finally, historical cartographic toponymy and indigenous oral geographies provid
 By bridging archaeological point registers, colonial documentary archives and modern municipal census databases into a continuous, hydrologically nested spatial model, PRETA provides a grounded foundation for analysing long-run anthropogenic transformation across South America. Understanding the scale and spatial patterning of historical population is fundamental to determining pre-industrial forest modification, carbon-cycle dynamics and biodiversity baselines across the Amazon basin and adjacent biomes.
 
 # Sources
+
+
+## Territorial Scope Harmonisaton
+
+In Operation Viscount 2.0, Western/Andean Bolivia (La Paz, Oruro, Potosí, Cochabamba, Chuquisaca, Tarija) and Andean/Coastal Peru belong to Project QUIPU, whilst Amazonian Bolivia (Beni, Pando, Santa Cruz) and Amazonian Peru (Loreto, Ucayali, Madre de Dios, San Martín, Amazonas) remain anchored in Project PRETA.

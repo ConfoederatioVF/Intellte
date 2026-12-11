@@ -1,0 +1,523 @@
+---
+title: "Settlements and Towns of the Ob-Irtysh Basin, Yugra and the Altai"
+subtitle: "From Prehistoric Pit-House Forts and Yugra and Tatar Gorodki to the Russian Towns of Western Siberia"
+date: "7 November 2026"
+authors_line: "Aust Kätzchen"
+emails:
+  - austkaeztchen@confoederatio.org
+hero_figure: "figures/fig1_ob_irtysh_yugra_basins_map.png"
+hero_caption: "The three regions of the Ob-Irtysh basin (2,4M km²), showing the distribution of prehistoric fortified villages, medieval Ob-Ugrian and Tatar gorodki and Imperial Russian towns across the Altai, the forest-steppe and Yugra."
+hero_label: "fig:hero"
+bibliography: siberia_ob_irtysh_steppe_and_yugra_literature_review.bib
+csl: ../../../_intellte/crd-mla-numeric.csl
+link-citations: true
+output:
+  pdf_document:
+    template: ../../../_intellte/template.tex
+    latex_engine: xelatex
+    keep_tex: false
+---
+
+```{r setup, include=FALSE}
+source("../../../_intellte/viscount_rmd_helpers.R")
+
+# Ensure all tables render inline at 10pt body font size without horizontal overflow or float page isolation,
+# and replace em/en-dashes with plain hyphens (-).
+sanitize_latex_text <- function (arg0_text, arg1_in_table = FALSE) {
+  text <- as.character(arg0_text)
+  if (length(text) == 0 || is.na(text) || !nzchar(text)) return("")
+  text <- gsub("`", "", text, fixed = TRUE)
+  parts <- strsplit(text, "(?<=\\$)|(?=\\$)", perl = TRUE)[[1]]
+  in_math <- FALSE
+  out_parts <- character(length(parts))
+  for (i in seq_along(parts)) {
+    p <- parts[i]
+    if (identical(p, "$")) {
+      in_math <- !in_math
+      out_parts[i] <- "$"
+    } else if (in_math) {
+      p <- gsub("\u2192", " \\rightarrow ", p, fixed = TRUE)
+      p <- gsub("\u00d7", " \\times ", p, fixed = TRUE)
+      p <- gsub("\u0394", "\\Delta ", p, fixed = TRUE)
+      p <- gsub("\u00b2", "^2", p, fixed = TRUE)
+      p <- gsub("\u2013", "-", p, fixed = TRUE)
+      p <- gsub("\u2014", "-", p, fixed = TRUE)
+      p <- gsub("---", "-", p, fixed = TRUE)
+      p <- gsub("--", "-", p, fixed = TRUE)
+      p <- gsub("(?<!\\\\)%", "\\\\%", p, perl = TRUE)
+      out_parts[i] <- p
+    } else {
+      p <- gsub("\u2192", " to ", p, fixed = TRUE)
+      p <- gsub("\u00d7", "x", p, fixed = TRUE)
+      p <- gsub("\u0394", "$\\Delta$", p, fixed = TRUE)
+      p <- gsub("km\u00b2", "km\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("m\u00b2", "m\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("R\u00b2", "R\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("\u00b2", "\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("\u2013", "-", p, fixed = TRUE)
+      p <- gsub("\u2014", " - ", p, fixed = TRUE)
+      p <- gsub("---", " - ", p, fixed = TRUE)
+      p <- gsub("--", "-", p, fixed = TRUE)
+      p <- gsub("(?<!\\\\)&", "\\\\&", p, perl = TRUE)
+      p <- gsub("(?<!\\\\)%", "\\\\%", p, perl = TRUE)
+      p <- gsub("(?<!\\\\)_", "\\\\_", p, perl = TRUE)
+      if (isTRUE(arg1_in_table)) {
+        p <- gsub("\\_", "\\_\\allowbreak{}", p, fixed = TRUE)
+        p <- gsub("/", "/\\allowbreak{}", p, fixed = TRUE)
+        # Keep thousands-separated numbers and BC/AD dates on a single line inside table cells
+        p <- gsub("(?<=\\b[1-9][0-9]{0,2}) (?=[0-9]{3}\\b)", ".", p, perl = TRUE)
+        p <- gsub("(?<=\\.[0-9]{3}) (?=[0-9]{3}\\b)", ".", p, perl = TRUE)
+        p <- gsub("(?<=\\b[1-9][0-9]{0,2}) (?=[0-9]{3}\\b)", ".", p, perl = TRUE)
+        p <- gsub("(?<=\\.[0-9]{3}) (?=[0-9]{3}\\b)", ".", p, perl = TRUE)
+        p <- gsub("([0-9])\\s*(BC|AD)\\b", "\\1\\2", p, perl = TRUE)
+        # Prevent line breaks immediately after a leading negative sign (e.g. -10000)
+        p <- gsub("(^|\\s|\\()-([0-9])", "\\1\\\\mbox{-}\\2", p, perl = TRUE)
+      }
+      out_parts[i] <- p
+    }
+  }
+  return(paste(out_parts, collapse = ""))
+}
+
+sanitize_prose_unicode_for_latex <- function (arg0_line) {
+  line_str <- as.character(arg0_line)
+  if (length(line_str) == 0 || is.na(line_str) || !nzchar(line_str)) return(line_str)
+  parts <- strsplit(line_str, "(?<=\\$)|(?=\\$)", perl = TRUE)[[1]]
+  in_math <- FALSE
+  for (i in seq_along(parts)) {
+    p <- parts[i]
+    if (identical(p, "$")) {
+      in_math <- !in_math
+    } else if (in_math) {
+      p <- gsub("\u2192", " \\rightarrow ", p, fixed = TRUE)
+      p <- gsub("\u00d7", " \\times ", p, fixed = TRUE)
+      p <- gsub("\u0394", "\\Delta ", p, fixed = TRUE)
+      p <- gsub("\u2248", " \\approx ", p, fixed = TRUE)
+      p <- gsub("\u2013", "-", p, fixed = TRUE)
+      p <- gsub("\u2014", "-", p, fixed = TRUE)
+      parts[i] <- p
+    } else {
+      p <- gsub(
+        "\\b(Figures?|Figs?\\.|Tables?|Tabs?\\.|Images?|Definitions?|Sections?|Appendix)(?:\\s+|~)\\\\ref\\{([^}]+)\\}",
+        "\\\\crdxref{\\1}{\\2}",
+        p,
+        perl = TRUE
+      )
+      p <- gsub("\u2192", " to ", p, fixed = TRUE)
+      p <- gsub("\u00d7", "x", p, fixed = TRUE)
+      p <- gsub("\u0394", "$\\Delta$", p, fixed = TRUE)
+      p <- gsub("\u2248", "~", p, fixed = TRUE)
+      p <- gsub("km\u00b2", "km\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("m\u00b2", "m\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("R\u00b2", "R\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("\u00b2", "\\textsuperscript{2}", p, fixed = TRUE)
+      p <- gsub("\u2013", "-", p, fixed = TRUE)
+      p <- gsub("\u2014", " - ", p, fixed = TRUE)
+      p <- gsub("---", " - ", p, fixed = TRUE)
+      p <- gsub("--", "-", p, fixed = TRUE)
+      parts[i] <- p
+    }
+  }
+  return(paste(parts, collapse = ""))
+}
+
+orig_render_figure_template <- render_figure_template
+render_figure_template <- function (arg0_file_path, arg1_options = NULL) {
+  options <- if (!is.null(arg1_options)) arg1_options else list()
+  options$placement <- "!htbp"
+  if (is.null(options$max_height) || identical(options$max_height, "none")) {
+    options$max_height <- "0.42\\textheight"
+  }
+  return(orig_render_figure_template(arg0_file_path, options))
+}
+
+orig_sanitize_latex_text <- sanitize_latex_text
+sanitize_latex_text <- function (arg0_text, arg1_in_table = FALSE) {
+  res <- orig_sanitize_latex_text(arg0_text, arg1_in_table)
+  if (isTRUE(arg1_in_table)) {
+    res <- gsub("Preobrazhenka", "Preobra\\-zhenka", res, fixed = TRUE)
+    res <- gsub("Timiryazevskoye", "Timirya\\-zevskoye", res, fixed = TRUE)
+    res <- gsub("Timiryazevo", "Timirya\\-zevo", res, fixed = TRUE)
+    res <- gsub("Nyakhsimvol", "Nyakh\\-simvol", res, fixed = TRUE)
+    res <- gsub("Molchanovo", "Molcha\\-novo", res, fixed = TRUE)
+    res <- gsub("Gorodishche", "Gorod\\-ishche", res, fixed = TRUE)
+    res <- gsub("Zavodoukovsk", "Zavodo\\-ukovsk", res, fixed = TRUE)
+    res <- gsub("Presnogorkovskaya", "Presno\\-gorkov\\-skaya", res, fixed = TRUE)
+    res <- gsub("Zhelezinskaya", "Zhele\\-zinskaya", res, fixed = TRUE)
+    res <- gsub("Yamyshevskaya", "Yamy\\-shevskaya", res, fixed = TRUE)
+    res <- gsub("Novonikolayevsk", "Novoniko\\-layevsk", res, fixed = TRUE)
+    res <- gsub("Ust-Kamenogorsk", "Ust-Kameno\\-gorsk", res, fixed = TRUE)
+    res <- gsub("Semipalatinsk", "Semipala\\-tinsk", res, fixed = TRUE)
+    res <- gsub("Petropavlovsk", "Petropav\\-lovsk", res, fixed = TRUE)
+    res <- gsub("Belokurikha", "Beloku\\-rikha", res, fixed = TRUE)
+    res <- gsub("Novobelo", "Novo\\-belo", res, fixed = TRUE)
+    res <- gsub("Chernorechye", "Cherno\\-rechye", res, fixed = TRUE)
+    res <- gsub("Roshchinskoye", "Roshchin\\-skoye", res, fixed = TRUE)
+    res <- gsub("Likhachevskoye", "Likha\\-chevskoye", res, fixed = TRUE)
+    res <- gsub("Rafailovskoye", "Rafai\\-lovskoye", res, fixed = TRUE)
+    res <- gsub("Kondinskoye", "Kondin\\-skoye", res, fixed = TRUE)
+    res <- gsub("Peregrebnoye", "Peregreb\\-noye", res, fixed = TRUE)
+    res <- gsub("Bolsherechye", "Bolshe\\-rechye", res, fixed = TRUE)
+    res <- gsub("Demyanskoye", "Demyan\\-skoye", res, fixed = TRUE)
+    res <- gsub("Zmeinogorsk", "Zmeino\\-gorsk", res, fixed = TRUE)
+    res <- gsub("serebroplavilnyy", "serebro\\-plavilnyy", res, fixed = TRUE)
+    res <- gsub("Karamovskiy", "Kara\\-movskiy", res, fixed = TRUE)
+    res <- gsub("Odintsovskoe", "Odin\\-tsovskoe", res, fixed = TRUE)
+  }
+  return(res)
+}
+
+stadester_data <- jsonlite::fromJSON("siberia_ob_irtysh_steppe_and_yugra_settlements.json", simplifyVector = FALSE)
+
+translit_cyrillic <- function (arg0_str) {
+  s <- as.character(arg0_str)
+  if (length(s) == 0 || is.na(s) || !nzchar(s)) return("")
+  cyr <- c(
+    "А"="A","Б"="B","В"="V","Г"="G","Д"="D","Е"="E","Ё"="Yo","Ж"="Zh","З"="Z","И"="I","Й"="Y",
+    "К"="K","Л"="L","М"="M","Н"="N","О"="O","П"="P","Р"="R","С"="S","Т"="T","У"="U","Ф"="F",
+    "Х"="Kh","Ц"="Ts","Ч"="Ch","Ш"="Sh","Щ"="Shch","Ъ"="","Ы"="Y","Ь"="","Э"="E","Ю"="Yu","Я"="Ya",
+    "а"="a","б"="b","в"="v","г"="g","д"="d","е"="e","ё"="yo","ж"="zh","з"="z","и"="i","й"="y",
+    "к"="k","л"="l","м"="m","н"="n","о"="o","п"="p","р"="r","с"="s","т"="t","у"="u","ф"="f",
+    "х"="kh","ц"="ts","ч"="ch","ш"="sh","щ"="shch","ъ"="","ы"="y","ь"="","э"="e","ю"="yu","я"="ya"
+  )
+  for (ch in names(cyr)) {
+    s <- gsub(ch, cyr[[ch]], s, fixed = TRUE)
+  }
+  return(s)
+}
+
+get_alt_name <- function (arg0_item) {
+  others <- unlist(arg0_item$other_names)
+  if (length(others) == 0) return("-")
+  non_cyr <- others[!grepl("[\u0400-\u04FF]", others, perl = TRUE)]
+  res <- if (length(non_cyr) > 0) {
+    non_cyr[1]
+  } else if (length(others) >= 2L) {
+    translit_cyrillic(others[2])
+  } else {
+    translit_cyrillic(others[1])
+  }
+  res <- gsub("Archeological", "Archaeological", res, fixed = TRUE)
+  res <- gsub("archeological", "archaeological", res, fixed = TRUE)
+  return(res)
+}
+
+fmt_coords <- function (arg0_item) {
+  co <- unlist(arg0_item$coords)
+  s <- sprintf("%.2f N, %.2f E", as.numeric(co[1]), as.numeric(co[2]))
+  return(gsub("\\.", ",", s))
+}
+
+fmt_year_lbl <- function (arg0_y) {
+  y <- as.integer(arg0_y)
+  if (y < 0) return(paste0(abs(y), "BC"))
+  return(paste0(y, "AD"))
+}
+
+get_span_str <- function (arg0_item) {
+  yrs <- sort(as.integer(names(arg0_item$population)))
+  if (length(yrs) == 0) return("-")
+  y1 <- yrs[1]
+  y2 <- yrs[length(yrs)]
+  if (y1 == y2) return(fmt_year_lbl(y1))
+  if (y1 < 0 && y2 < 0) return(paste0(abs(y1), "-", abs(y2), "BC"))
+  if (y1 > 0 && y2 > 0) return(paste0(y1, "-", y2, "AD"))
+  return(paste0(abs(y1), " BC - ", y2, "AD"))
+}
+
+get_founded_str <- function (arg0_item) {
+  yrs <- sort(as.integer(names(arg0_item$population)))
+  if (length(yrs) == 0) return("-")
+  return(as.character(yrs[1]))
+}
+
+fmt_pop_val <- function (arg0_val) {
+  if (is.null(arg0_val) || is.na(arg0_val)) return("-")
+  v <- as.numeric(arg0_val)
+  if (v >= 1000000) {
+    s <- formatC(v / 1000000.0, format = "f", digits = 2L, big.mark = ".", decimal.mark = ",")
+    s <- sub("(,[0-9]*?[1-9])0+$", "\\1", s, perl = TRUE)
+    s <- sub(",0+$", "", s, perl = TRUE)
+    return(paste0(s, "M"))
+  }
+  if (v >= 1000) {
+    s <- formatC(v / 1000.0, format = "f", digits = 1L, big.mark = ".", decimal.mark = ",")
+    s <- sub("(,[0-9]*?[1-9])0+$", "\\1", s, perl = TRUE)
+    s <- sub(",0+$", "", s, perl = TRUE)
+    return(paste0(s, "k"))
+  }
+  return(as.character(round(v)))
+}
+
+get_pop_in_range <- function (arg0_item, arg1_min_y, arg2_max_y) {
+  pop_list <- arg0_item$population
+  yrs <- as.integer(names(pop_list))
+  in_rng <- which(yrs >= arg1_min_y & yrs <= arg2_max_y)
+  if (length(in_rng) == 0) return("-")
+  # Take the latest or peak value in the window
+  vals <- as.numeric(unlist(pop_list[in_rng]))
+  best_v <- vals[length(vals)]
+  return(fmt_pop_val(best_v))
+}
+
+build_group_df <- function (arg0_keys, arg1_ranges, arg2_use_founded = FALSE) {
+  rows <- lapply(arg0_keys, function (k) {
+    full_k <- paste0(k, "-Russia")
+    item <- stadester_data[[full_k]]
+    if (is.null(item)) return(NULL)
+    base_df <- data.frame(
+      Settlement = gsub("#", "No. ", as.character(item$name), fixed = TRUE),
+      AltName = gsub("#", "No. ", get_alt_name(item), fixed = TRUE),
+      Coords = fmt_coords(item),
+      Span = if (arg2_use_founded) get_founded_str(item) else get_span_str(item),
+      stringsAsFactors = FALSE
+    )
+    for (rng_name in names(arg1_ranges)) {
+      rng <- arg1_ranges[[rng_name]]
+      base_df[[rng_name]] <- get_pop_in_range(item, rng[1], rng[2])
+    }
+    return(base_df)
+  })
+  rows <- Filter(Negate(is.null), rows)
+  if (length(rows) == 0) return(data.frame())
+  return(do.call(rbind, rows))
+}
+
+count_present_keys <- function (arg0_keys) {
+  sum(vapply(arg0_keys, function (k) !is.null(stadester_data[[paste0(k, "-Russia")]]), logical(1)))
+}
+
+neo_bronze_keys <- c(
+  "Amnya I", "Amnya II", "Kayukovo 1", "Kayukovo 2", "Mergen 3", "Mergen 6",
+  "Imbegen", "Bystryanka", "Bolshoy Mys", "Itkul", "Borovoe", "Botai",
+  "Krasny Yar", "Roshchinskoye", "Arkaim", "Sintashta", "Kamennyi Ambar",
+  "Ustye", "Alandskoye", "Bersuat", "Sarym-Sakly", "Kuysak", "Stepnoye",
+  "Chernorechye", "Kizilskoye", "Rodniki", "Zhurumbay", "Konoplyanka",
+  "Novinka", "Semiozerki", "Chicha-1", "Sopka-2", "Tartas-1",
+  "Preobrazhenka-3", "Irmen-1", "Milovanovo-3", "Abramovo-4", "Om-1",
+  "Turist-2", "Berezovaya Luka", "Firsovo-14", "Teleutsky Vzvoz-1",
+  "Malo-Panyushevo", "Kent", "Burla-3"
+)
+
+iron_keys <- c(
+  "Rafailovskoye", "Pavlinovo", "Inberen-IV", "Kolovoye", "Maray-1",
+  "Likhachevskoye", "Barkhatovo", "Bogdanovka", "Batakovo", "Staro-Lybaevo",
+  "Ust-Tartas", "Ust-Polui", "Barsova Gora", "Sarom-Pugor", "Saygatino",
+  "Bolshoy Log", "Kargat-4", "Mayma-1", "Manzherok", "Katanda",
+  "Berel", "Balykty-Yul", "Kok-Pash", "Chultukov-Log"
+)
+
+med_keys <- c(
+  "Isker", "Chimgi-Tura", "Kyzyl-Tura", "Ton-Tura", "Koda", "Emder",
+  "Pelym", "Kondinskoye", "Samarovo", "Belogorye", "Kazym", "Lyapin",
+  "Ust-Voikary", "Kunovat", "Pulnovat-Vash", "Nadym Gorodok", "Mangazeya",
+  "Staraya Mangazeya", "Narym", "Ketsk", "Parabel", "Toiyanov Gorodok",
+  "Eushta", "Baturino", "Kinzhal", "Potchevash", "Suzgun", "Chuvashsky Mys",
+  "Karachin-Gorodok", "Kullarov-Gorodok", "Yepanchin-Yurt", "Sugmut-Vash",
+  "Peregrebnoye", "Muligort", "Tegi", "Nyakhsimvol", "Lozva", "Tabary",
+  "Koshandel", "Shaim", "Srostki-1", "Odintsovka", "Basandayka",
+  "Timiryazevo-1", "Relka", "Shaytanskoye"
+)
+
+tobolsk_keys <- c(
+  "Tobolsk", "Tyumen", "Tara", "Turinsk", "Berezov", "Surgut", "Obdorsk",
+  "Verkhoturye", "Kurgan", "Ishim", "Yalutorovsk", "Tyukalinsk",
+  "Zavodoukovsk", "Shadrinsk", "Kamyshlov", "Irbit", "Dalmatovo", "Kataisk",
+  "Talitsa", "Ust-Ishim", "Znamenskoye", "Evgashchino", "Takmyk",
+  "Bolsherechye", "Muromtsevo", "Vikulovo", "Abatskoye", "Aromashevo",
+  "Yarkovo", "Vagai", "Uvat", "Demyanskoye", "Sherkaly", "Muzhi"
+)
+
+irtysh_keys <- c(
+  "Omsk", "Petropavlovsk", "Kokchetav", "Pavlodar", "Semipalatinsk",
+  "Ust-Kamenogorsk", "Zaysan", "Yamyshevskaya", "Zhelezinskaya",
+  "Presnogorkovskaya", "Cherlak", "Kalachinsk", "Isilkul", "Nazyvayevsk"
+)
+
+tomsk_altai_keys <- c(
+  "Tomsk", "Kuznetsk", "Biysk", "Barnaul", "Zmeinogorsk", "Kolyvan",
+  "Suzun", "Pavlovsk", "Lokot", "Salair", "Gurievsk", "Gavrilovsk",
+  "Mariinsk", "Kainsk", "Novonikolayevsk", "Berdsk", "Iskitim", "Bolotnoye",
+  "Chulym", "Toguchin", "Kamen-na-Obi", "Aleysk", "Rubtsovsk", "Belokurikha",
+  "Ulala", "Onguday", "Kosh-Agach", "Ust-Koksa", "Cherga", "Shebalino"
+)
+```
+
+# Abstract
+
+Across the 2,4M km² of the Ob-Irtysh river basin, settlement evolved from northern taiga pit-house forts at Early Neolithic Amnya I (60 residents in 6000BC) and Kayukovo 2 (42 residents) [@Piezonka2023; @Kardash2020] to Copper Age horse-hunting villages at Botai (650 residents in 3500BC) [@Outram2009], Middle Bronze Age copper-smelting forts at Arkaim (800 residents in 2000BC) and Kamennyi Ambar (580) [@Krause2019] and the Late Bronze Age fortified town of Chicha-1 in Baraba (1,05k residents in 800BC) [@Molodin2009]. During the Early Iron Age and Middle Ages, the Sargat confederacy built large forest-steppe towns led by Rafailovskoye (1,45k residents in 300BC) [@Matveeva2000; @Chikunova2005], while ten hereditary Ob-Ugrian principalities in Yugra occupied fortified log towns (*gorodki*) at Koda/Sherkaly-1 (280 residents), Emder (170), Ust-Voikary (135) and Nadym Gorodok (58) alongside the Siberian Khanate capitals of Chimgi-Tura and Isker (650 permanent residents in 1580AD) [@Dolgikh1960; @Kardash2009; @Vizgalov2008; @Tataurov2016]. Following the founding of Tyumen (1586), Tobolsk (1587), Tomsk (1604), Tara (1594), Omsk (1716) and the Altai silver-mining works at Barnaul (1739) and Zmeinogorsk, Russian administrative, mining and railway towns expanded rapidly across Western Siberia, led at the close of the 19th century by Tomsk (52,2k in 1897), Omsk (37,4k), Tyumen (29,6k), Barnaul (21,1k), Tobolsk (20,4k), Petropavlovsk (19,7k) and Biysk (17,2k) [@Kabuzan1990; @Kolesnikov1973; @Patkanov1911; @Bryukhanova2021].
+
+# Methodology
+
+This gazetteer presents the coordinates, historical and native names, dates of occupation and population estimates for `r length(stadester_data)` settlements across Western Siberia (the Ob-Irtysh river basin, ~2,4M km²) from 6000BC to 1900AD [@Chernykh2022]. It covers prehistoric, Bronze Age and Iron Age villages and forts across the Altai region, the South-West Siberian steppe and forest-steppe and the northern taiga, tundra and Yugra, followed by medieval Ob-Ugrian, Selkup, Turkic and Siberian Tatar fortified towns (*gorodki* and *gorodishcha*) and early modern and Imperial Russian towns, forts (*ostrogi*), mining works (*zavody*) and peasant villages (*slobody*).
+
+Prehistoric, Bronze Age and Iron Age settlement populations are estimated from excavated house counts, floor areas ($4,5\text{ m}^2$ per person with an occupancy factor of $0,65$ to $0,8$) and magnetometry plans [@Piezonka2023; @Dubovtseva2020; @Borzunov2012; @Ryabogina2010; @Outram2009; @Epimakhov2009; @Krause2019; @Molodin2009; @Matveeva1999; @Losey2018; @Grushin2011; @Dashkovskiy2024]. Medieval Yugra and Siberian Khanate populations combine excavated *gorodishche* house counts with 17th-century Russian fur-tribute (*yasak*) registers using B. O. Dolgikh's household multipliers ($4$ per adult male payer for Ob-Ugrian and Selkup communities and $4,5$ to $5$ for Siberian Tatar *yurts*) [@Dolgikh1960; @Bakhrushin1935; @Kardash2009; @Vizgalov2008; @Vizgalov2011; @Solodkin2015; @Tataurov2016; @Maslyuzhenko2018; @Matveev2011; @Vodyasov2016; @Vodyasov2017; @Gorbunov2018]. Early modern and 18th- to 19th-century town and village populations are drawn from 17th-century garrison and household rolls (*dozornye* and *perepisnye knigi*), the ten Poll-Tax Revisions (1719-1858) [@Kabuzan1990; @Kolesnikov1973; @Rezun1989; @Korusenko2011] and the First All-Russian Census of 1897 [@Patkanov1911; @Tychinskikh2019; @Bryukhanova2021].
+
+# Results
+
+## Early Villages, Bronze Age Forts and Iron Age Settlements
+
+Table \ref{tab:neolithic_bronze_sites} lists the `r count_present_keys(neo_bronze_keys)` Neolithic, Copper Age and Bronze Age settlements (6000-700BC), and Table \ref{tab:early_iron_sites} lists the `r count_present_keys(iron_keys)` Early Iron Age settlements (600BC - 500AD).
+
+```{r table_neolithic_bronze, echo=FALSE, results='asis'}
+df_neo_bronze <- build_group_df(
+  neo_bronze_keys,
+  list(
+    "P_6000_3000BC" = c(-6000, -3000),
+    "P_2500_1850BC" = c(-2500, -1850),
+    "P_1800_1200BC" = c(-1800, -1200),
+    "P_1100_700BC" = c(-1100, -700)
+  ),
+  FALSE
+)
+
+render_table_template(
+  df_neo_bronze,
+  list(
+    caption = paste0("Estimated populations across four prehistoric benchmark windows for ", nrow(df_neo_bronze), " Neolithic pit-house forts, Copper Age villages, Sintashta-Arkaim copper-smelting towns and Late Bronze Age Irmen and Chicha-1 settlements."),
+    label = "tab:neolithic_bronze_sites",
+    col_names = c("Settlement", "Alternative Name", "Coords", "Occupied Span", "6000-3000", "2500-1850", "1800-1200", "1100-700"),
+    euro_decimals = TRUE
+  )
+)
+```
+
+```{r table_early_iron, echo=FALSE, results='asis'}
+df_iron <- build_group_df(
+  iron_keys,
+  list(
+    "P_800_300BC" = c(-800, -300),
+    "P_250_100BC" = c(-250, -100),
+    "P_1_250AD" = c(1, 250),
+    "P_300_800AD" = c(300, 800)
+  ),
+  FALSE
+)
+
+render_table_template(
+  df_iron,
+  list(
+    caption = paste0("Estimated populations across four Iron Age benchmark windows for ", nrow(df_iron), " Sargat forest-steppe fortified towns, Kulai and Ust-Polui taiga centres."),
+    label = "tab:early_iron_sites",
+    col_names = c("Settlement", "Alternative Name", "Coords", "Occupied Span", "800-300BC", "250-100BC", "1-250AD", "300-800AD"),
+    euro_decimals = TRUE
+  )
+)
+```
+
+## Yugra Principalities and Siberian Khanate Centres
+
+Table \ref{tab:medieval_settlements} presents the `r count_present_keys(med_keys)` medieval Ob-Ugrian, Samoyedic, Selkup, Altai Turkic and Siberian Tatar fortified settlements and principalities.
+
+```{r table_medieval, echo=FALSE, results='asis'}
+df_med <- build_group_df(
+  med_keys,
+  list(
+    "P_600_1100" = c(600, 1100),
+    "P_1200_1400" = c(1200, 1400),
+    "P_1450_1550" = c(1450, 1550),
+    "P_1580_1615" = c(1580, 1615),
+    "P_1625_1700" = c(1625, 1700),
+    "P_1897_1900" = c(1897, 1900)
+  ),
+  FALSE
+)
+
+render_table_template(
+  df_med,
+  list(
+    caption = "Population estimates across six benchmark windows from early medieval Srostki and Lower Ob sites through the ten Yugra principalities and the Siberian Khanate to the 1897 Census.",
+    label = "tab:medieval_settlements",
+    col_names = c("Settlement", "Historical / Native Name", "Coords", "Occupied Span", "600-1100", "1200-1400", "1450-1550", "1580-1615", "1625-1700", "1897-1900"),
+    euro_decimals = TRUE
+  )
+)
+```
+
+## Russian Towns, Ostrogs and Peasant Villages
+
+Tables \ref{tab:tobolsk_yugra_towns}, \ref{tab:irtysh_steppe_towns} and \ref{tab:tomsk_altai_towns} present the `r count_present_keys(tobolsk_keys) + count_present_keys(irtysh_keys) + count_present_keys(tomsk_altai_keys)` Russian towns, fortified *ostrogi*, farming *slobody* and mining settlements (*zavody*) across Tobolsk Governorate, the Irtysh defensive line, Tomsk Governorate and the Altai region up to the First All-Russian Census of 1897 and 1900AD.
+
+```{r table_tobolsk_yugra, echo=FALSE, results='asis'}
+df_tobolsk <- build_group_df(
+  tobolsk_keys,
+  list(
+    "P_1600_1650" = c(1586, 1650),
+    "P_1700" = c(1690, 1720),
+    "P_1750" = c(1740, 1760),
+    "P_1800" = c(1790, 1810),
+    "P_1850" = c(1840, 1860),
+    "P_1897" = c(1897, 1897),
+    "P_1900" = c(1900, 1900)
+  ),
+  TRUE
+)
+
+render_table_template(
+  df_tobolsk,
+  list(
+    caption = paste0("Foundation dates and benchmark populations from 17th-century garrison rolls, the ten Poll-Tax Revisions and the 1897 Census for ", nrow(df_tobolsk), " Russian administrative cities, northern ostrog outposts and farming slobodas in Tobolsk Governorate."),
+    label = "tab:tobolsk_yugra_towns",
+    col_names = c("Settlement", "Historical Name", "Coords", "1st Rec.", "1586-1650", "1700", "1750", "1800", "1850", "1897", "1900"),
+    euro_decimals = TRUE
+  )
+)
+```
+
+```{r table_irtysh_steppe, echo=FALSE, results='asis'}
+df_irtysh <- build_group_df(
+  irtysh_keys,
+  list(
+    "P_1716_1752" = c(1716, 1755),
+    "P_1800" = c(1785, 1810),
+    "P_1850" = c(1840, 1868),
+    "P_1897" = c(1897, 1897),
+    "P_1900" = c(1900, 1900)
+  ),
+  TRUE
+)
+
+render_table_template(
+  df_irtysh,
+  list(
+    caption = paste0("Foundation dates and benchmark populations from military revision lists and the 1897 Census for ", nrow(df_irtysh), " fortresses, Cossack line stanitsas and towns along the Irtysh and Novo-Ishimskaya lines."),
+    label = "tab:irtysh_steppe_towns",
+    col_names = c("Settlement", "Historical Name", "Coords", "1st Rec.", "1716-1752", "1800", "1850", "1897", "1900"),
+    euro_decimals = TRUE
+  )
+)
+```
+
+```{r table_tomsk_altai, echo=FALSE, results='asis'}
+df_tomsk_altai <- build_group_df(
+  tomsk_altai_keys,
+  list(
+    "P_1604_1700" = c(1604, 1725),
+    "P_1750" = c(1735, 1765),
+    "P_1800" = c(1780, 1815),
+    "P_1850" = c(1840, 1860),
+    "P_1897" = c(1897, 1897),
+    "P_1900" = c(1900, 1900)
+  ),
+  TRUE
+)
+
+render_table_template(
+  df_tomsk_altai,
+  list(
+    caption = paste0("Foundation dates and benchmark populations from Cabinet mining registers, Poll-Tax Revisions and the 1897 Census for ", nrow(df_tomsk_altai), " towns, silver-smelting works (zavody) and agricultural settlements in Tomsk Governorate and the Altai."),
+    label = "tab:tomsk_altai_towns",
+    col_names = c("Settlement", "Historical Name", "Coords", "1st Rec.", "1604-1725", "1750", "1800", "1850", "1897", "1900"),
+    euro_decimals = TRUE
+  )
+)
+```
+
+# Sources
+
+::: {#refs}
+:::
+
+```{r crd_footnotes, echo=FALSE, results='asis'}
+emit_crd_footnotes()
+```
