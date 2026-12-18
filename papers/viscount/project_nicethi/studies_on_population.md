@@ -22,25 +22,20 @@ Aust Kätzchen
   - [Regional Historiography and Evidentiary
     Foundations](#regional-historiography-and-evidentiary-foundations)
 - [Methodology](#methodology)
-  - [Four-Group Territorial Partitioning and Dual Vector-Raster
-    Masking](#four-group-territorial-partitioning-and-dual-vector-raster-masking)
-  - [Multi-Repository Archaeological Ingestion and Dual HYDE 3.5 and
-    KK10
-    Kriging](#multi-repository-archaeological-ingestion-and-dual-hyde-35-and-kk10-kriging)
-  - [Pycnophylactic Sub-Administrative Disaggregation and Three-Phase
-    Urban
-    Reconciliation](#pycnophylactic-sub-administrative-disaggregation-and-three-phase-urban-reconciliation)
+  - [Territorial Partitioning and Dual Vector-Raster
+    Masking](#territorial-partitioning-and-dual-vector-raster-masking)
+  - [Archaeological Ingestion and Biophysical
+    Kriging](#archaeological-ingestion-and-biophysical-kriging)
+  - [Sub-Administrative Disaggregation and Urban
+    Hierarchy](#sub-administrative-disaggregation-and-urban-hierarchy)
 - [Testing and Validation](#testing-and-validation)
 - [Results](#results)
-  - [Holocene Foraging, Food Production and Early Iron-Age Expansion
-    (10000BC to
-    1000AD)](#holocene-foraging-food-production-and-early-iron-age-expansion-10000bc-to-1000ad)
-  - [Mediaeval State Consolidation, Crop Diffusion and the Atlantic
-    Shock (1000AD to
-    1900AD)](#mediaeval-state-consolidation-crop-diffusion-and-the-atlantic-shock-1000ad-to-1900ad)
-  - [Colonial Transitions, Post-1950 Acceleration and Regional
-    Divergence (1900AD to
-    2025AD)](#colonial-transitions-post-1950-acceleration-and-regional-divergence-1900ad-to-2025ad)
+  - [Holocene Foraging and Early Iron-Age Expansion (10000BC to
+    1000AD)](#holocene-foraging-and-early-iron-age-expansion-10000bc-to-1000ad)
+  - [Mediaeval Polities, New Crops and Atlantic Shock (1000AD to
+    1900AD)](#mediaeval-polities-new-crops-and-atlantic-shock-1000ad-to-1900ad)
+  - [Colonial Transitions and Post-1950 Expansion (1900AD to
+    2025AD)](#colonial-transitions-and-post-1950-expansion-1900ad-to-2025ad)
   - [Pan-African Urban Hierarchy and Metropolitan
     Concentration](#pan-african-urban-hierarchy-and-metropolitan-concentration)
 - [Limitations](#limitations)
@@ -50,9 +45,7 @@ Aust Kätzchen
     Diagnostics](#ten-chronological-kriging-horizons-and-variogram-diagnostics)
   - [Historiographic Benchmark Comparison (1700AD to
     1960AD)](#historiographic-benchmark-comparison-1700ad-to-1960ad)
-  - [Summary of Geostatistical, Frontier and Sub-Administrative
-    Calibration
-    Parameters](#summary-of-geostatistical-frontier-and-sub-administrative-calibration-parameters)
+  - [Calibration Parameters Summary](#calibration-parameters-summary)
 - [Sources](#sources)
 - [Footnotes](#footnotes)
 
@@ -62,11 +55,11 @@ Reconstructing long-run human population across Sub-Saharan Africa,
 Madagascar, the Western Indian Ocean and the African Atlantic islands
 requires reconciling twelve millennia of uneven archaeological field
 surveys, Arab and European mercantile itineraries, colonial fiscal
-enumerations and contemporary national censuses. Global gridded
-compilations such as HYDE and KK10 distribute national historical curves
-across 5-arcminute cells through continental land-suitability heuristics
+enumerations and modern national censuses. Global gridded compilations
+such as HYDE and KK10 distribute national historical curves across
+5-arcminute cells through continental land-suitability heuristics
 [\[1\]](#ref-KleinGoldewijk2023)[\[2\]](#ref-Kaplan2011KK10). Across a
-landmass of 24,43M km² (290.451 active 5-arcminute cells) stretching
+landmass of 24,43M km² (300.897 active 5-arcminute cells) stretching
 from the Sahara-Sahel transition and the Nubian Nile through tropical
 rainforests, highland volcanic plateaus and semi-arid southern savannas
 to oceanic archipelagos, continental averages blur sharp ecological
@@ -75,31 +68,32 @@ bottom-up regional reconstruction spanning 55 contemporary jurisdictions
 from 10000BC to 2025AD, structured across 23 chronological-regional
 chapters and paired settlement gazetteers.
 
-NICETHI synthesises 24.537 weighted domestic archaeological site-epoch
+NICETHI synthesises 26.200 weighted domestic archaeological site-epoch
 records (11.199 assigned domestic records across 6.970 unique coordinate
 sites, with 82,94% drawn from regional registers and scholarly
 monographs and 0% from crowd-sourced platforms) together with 2.732
-northern cross-frontier records across 6.431 scale-adaptive domestic
-HydroBASINS Level 6 catchments and 383 cross-frontier buffer catchments
+northern cross-frontier records across 6.593 scale-adaptive domestic
+HydroBASINS Level 6 catchments (1.814 active) and 383 cross-frontier
+buffer catchments
 [\[3\]](#ref-LehnerGrill2013HydroBASINS)[\[4\]](#ref-BIRD2022P3K14C)[\[5\]](#ref-Hinz2023XRONOS).
 Pre-industrial spatial distributions combine dual HYDE 3.5 and KK10
 biophysical covariates with two-scale non-stationary Matérn
 ($\nu = 3/2$) residual kriging across ten chronological horizons
-(unclamped $\tau_1 = 1,41$, calibrated $\tau_1 = 1,35$, $R^2 = 0,9992$)
-[\[6\]](#ref-PaciorekSchervish2006), harmonised along the northern
-Sahara-Sahel frontier with HANDBOOK via 2D screened-Laplace
+(unclamped $\tau_1 = 1,53$, calibrated $\tau_1 = 1,35$, $R^2$ from
+0,9739 to 0,9985) [\[6\]](#ref-PaciorekSchervish2006), harmonised along
+the northern Sahara-Sahel frontier with HANDBOOK via 2D screened-Laplace
 multiplicative blending across 77 pre-1975 benchmark rasters. For the
 statistical era from 1900AD to 2025AD, strictly pycnophylactic
-sub-administrative disaggregation enforces exact mass conservation
-across 30.911 unit-year checks covering up to 607 contemporary
-administrative polygons per benchmark year (704 polygons in 2025AD),
-with a worst-case relative error of 5,60e-08
+sub-administrative disaggregation enforces mass conservation across
+30.911 continuous unit-year checks covering up to 607 administrative
+polygons per benchmark year (704 geometries in 2025AD), with a
+worst-case relative error of 5,60e-08 alongside exact integer scanline
+scaling across 30 benchmark years (worst-case error 7,85e-15)
 [\[7\]](#ref-Runfola2020GeoBoundaries). Urban dynamics are anchored by
 20.959 canonical settlements (20.733 city-proper localities and 226
 deduplicated agglomerations, including 15.902 pre-1950 settlements drawn
-from 47.414 chapter-settlement trajectories and 192.623 dated
-observations reconciled across a three-phase hierarchy)
-[\[8\]](#ref-OECD2024Africapolis).
+from 47.414 chapter-settlement trajectories and 192.623 chapter
+observations) [\[8\]](#ref-OECD2024Africapolis).
 
 Over the Holocene, aggregate population across NICETHI rose from 108k in
 10000BC to 2,4M by 1000BC as Sahelian cereal agriculture, Ethiopian
@@ -117,10 +111,10 @@ slave-trade extractions, nineteenth-century warfare and early colonial
 coercive mortality depressed aggregate totals to 61,42M in 1850AD and
 slowed recovery to 78,2M in 1900AD
 [\[13\]](#ref-Curtin1969AtlanticCensus)[\[14\]](#ref-Lovejoy2012Transformations)[\[15\]](#ref-Manning2014AfricanPop)[\[16\]](#ref-FrankemaJerven2014AfricanPop).
-Post-1950 mortality decline and sustained fertility then drove an
-unprecedented eightfold expansion from 141,76M in 1950AD to 1,22B in
-2025AD, shifting demographic gravity toward fast-growing metropolitan
-corridors in West, East and Central Africa.
+Post-1950 mortality decline and sustained high fertility then drove a
+steep eightfold expansion from 141,76M in 1950AD to 1,22B in 2025AD,
+shifting demographic gravity toward fast-growing metropolitan corridors
+in West, East and Central Africa.
 
 <img src="figures/fig_01_nicethi_overview_map.png" width="100%" style="display: block; margin: auto;" />
 
@@ -210,12 +204,13 @@ severe spatial anachronisms across nineteenth- and twentieth-century
 benchmarks.
 
 Fourth, Sub-Saharan Africa shares a 5.500 km bioclimatic transition with
-North Africa across the southern Sahara and Nubian Nile. Treating
-NICETHI in isolation from HANDBOOK would create an artificial border
-discontinuity across Mauritania, Mali, Niger, Chad and Sudan.
-Harmonising both archaeological catchment conditioning and pre-1975
-gridded population rasters across that northern frontier ensures smooth
-continental composition from the Mediterranean coast to the Cape of Good
+North Africa across the southern Sahara and Nubian Nile. Mauritania,
+Western Sahara and northern Sudan fall within HANDBOOK, whereas South
+Sudan (including the Upper Nile and Sudd corridor) remains anchored
+inside NICETHI. Harmonising both archaeological catchment conditioning
+and pre-1975 gridded population rasters across the
+Mauritania-Mali-Niger-Chad-Sudan frontier prevents artificial border
+discontinuities from the Mediterranean littoral to the Cape of Good
 Hope.
 
 ## Regional Historiography and Evidentiary Foundations
@@ -235,21 +230,24 @@ South Africa’s SAHRIS database [\[41\]](#ref-SAHRIS2024SouthAfrica),
 Zimbabwe’s NMMZ monuments survey [\[42\]](#ref-NMMZ2022ZimbabweSites)
 and Madagascar’s Institut de Civilisations inventories
 [\[43\]](#ref-ICM2020MadagascarAtlas). Regional archaeological syntheses
-track major population inflections: mid-Holocene Saharan aridification
-and southward pastoral movement [\[44\]](#ref-Maley2015PopulationsAnd);
+track major population inflections: mid-Holocene Saharan aridification,
+eastern African herding transitions and dryland foraging discontinuities
+[\[44\]](#ref-Maley2015PopulationsAnd)[\[45\]](#ref-Mitchell2015DiscontinuitiesHunter)[\[46\]](#ref-Miller2019OstrichEggshell)[\[47\]](#ref-Goldstein2025CulturalEconomic);
 early Chadian complexity around 500BC
-[\[45\]](#ref-Toba2026EmergenceSocial); Nubian and Meroitic iron-working
+[\[48\]](#ref-Toba2026EmergenceSocial); Nubian and Meroitic iron-working
 and riverine state formation
-[\[24\]](#ref-Edwards2004NubianPast)[\[46\]](#ref-Adams1977Nubia)[\[47\]](#ref-Humphris2018IronSmelting)[\[48\]](#ref-GonzalezRuibal2017SudansEastern);
-Aksumite highland urbanisation and Red Sea trade at Adulis
-[\[21\]](#ref-Fattovich2010Aksum)[\[25\]](#ref-Phillipson2000FoundationsAfrican)[\[49\]](#ref-Zazzaro2013TheAncient);
-clustered urbanism in the Inland Niger Delta
-[\[12\]](#ref-McIntosh1995JenneJeno)[\[50\]](#ref-Mcintosh1981TheInland);
-Bantu agricultural dispersals across equatorial forests and southern
-savannas
-[\[9\]](#ref-Phillipson2005AfricanArch)[\[51\]](#ref-Mitchell2002SouthernAfrica)[\[52\]](#ref-CoqueryVidrovitch2005BantuCities);
+[\[24\]](#ref-Edwards2004NubianPast)[\[49\]](#ref-Adams1977Nubia)[\[50\]](#ref-Humphris2017NewRadiocarbon)[\[51\]](#ref-Humphris2018IronSmelting)[\[52\]](#ref-GonzalezRuibal2017SudansEastern);
+Aksumite highland urbanisation, Harar’s urban emergence and Red Sea
+trade at Adulis
+[\[21\]](#ref-Fattovich2010Aksum)[\[25\]](#ref-Phillipson2000FoundationsAfrican)[\[53\]](#ref-Zazzaro2013TheAncient)[\[54\]](#ref-Agostini2020LuisaSernicola)[\[55\]](#ref-Insoll2017FirstFootsteps);
+clustered urbanism in the Inland Niger Delta, Gao Saney, Awdaghust,
+Begho and Benin City
+[\[12\]](#ref-McIntosh1995JenneJeno)[\[56\]](#ref-Mcintosh1981TheInland)[\[57\]](#ref-Mcintosh1988FromStone)[\[58\]](#ref-Cisse2010GaoSaney)[\[59\]](#ref-Mcdougall1985TheView)[\[60\]](#ref-Posnansky2015BeghoLife)[\[61\]](#ref-Connah1967NewLight)[\[62\]](#ref-Dueppen2016TheArchaeology);
+Bantu agricultural dispersals and metallurgy across equatorial forests
+and southern savannas
+[\[9\]](#ref-Phillipson2005AfricanArch)[\[63\]](#ref-Mitchell2002SouthernAfrica)[\[64\]](#ref-CoqueryVidrovitch2005BantuCities)[\[65\]](#ref-Russell2014ModellingThe)[\[66\]](#ref-Killick2009CairoToCape);
 and stone-built urbanism at Great Zimbabwe and along the Swahili coast
-[\[53\]](#ref-ShadreckChiri1800WhatWas)[\[54\]](#ref-WynneJones2018SwahiliWorld)[\[55\]](#ref-WynneJones2018TheMultiple).
+[\[67\]](#ref-ShadreckChiri1800WhatWas)[\[68\]](#ref-Chirikure2019NewPerspectives)[\[69\]](#ref-Spear2000EarlySwahili)[\[70\]](#ref-WynneJones2018SwahiliWorld)[\[71\]](#ref-WynneJones2018TheMultiple).
 
 For the early modern centuries (1500AD to 1890AD), demographic evidence
 rests on Arabic chronicles, missionary baptismal and tribute rolls,
@@ -258,25 +256,26 @@ quantitative slave-trade registers. John Thornton’s reconstruction of
 seventeenth-century Kingdom of Kongo baptismal records demonstrated that
 pre-colonial Central African kingdoms sustained dense rural populations
 before civil war and export slaving eroded demographic surpluses
-[\[56\]](#ref-Thornton1977KongoDemography). Comparable monographic
-anchors illuminate Oyo’s imperial expansion and frontier domestic
-economy
-[\[57\]](#ref-Law1977OyoEmpire)[\[58\]](#ref-Ogundiran2009OyoFrontier),
+[\[72\]](#ref-Thornton1977KongoDemography), a pattern echoed in Angolan
+departure records [\[73\]](#ref-Ferreira2011TheSuppression). Comparable
+monographic anchors illuminate Oyo’s imperial expansion and Dahomey’s
+fortified landscape
+[\[74\]](#ref-Law1977OyoEmpire)[\[75\]](#ref-Ogundiran2009OyoFrontier)[\[76\]](#ref-Monroe2014DahomeySlavery),
 Upper Guinea Atlantic ports such as Geba
-[\[59\]](#ref-Havik2007PortOfGeba), Sahelian governance from Mali and
-Songhai to Massina, Kong, Samori’s state, the Sokoto Caliphate, Kano’s
-plantation estates, Dar Fur and Funj Sinnar
-[\[60\]](#ref-Davis2000LeadershipStrategies)[\[61\]](#ref-Last1967SokotoCaliphate)[\[62\]](#ref-Hamza2004DorayiKano)[\[63\]](#ref-Azarya1980TradersAnd)[\[64\]](#ref-Ofahey1980StateDarFur)[\[65\]](#ref-Spaulding1985HeroicAge),
+[\[77\]](#ref-Havik2007PortOfGeba), Sahelian governance from Segou, Mali
+and Songhai to Massina, Kong, Samori’s state, the Sokoto Caliphate,
+Kano’s plantation estates, Dar Fur and Funj Sinnar
+[\[78\]](#ref-Davis2000LeadershipStrategies)[\[79\]](#ref-MacDonald2012WalledSegou)[\[80\]](#ref-Last1967SokotoCaliphate)[\[81\]](#ref-Hamza2004DorayiKano)[\[82\]](#ref-Azarya1980TradersAnd)[\[83\]](#ref-Ofahey1980StateDarFur)[\[84\]](#ref-Crawford1951FungSennar)[\[85\]](#ref-Spaulding1985HeroicAge),
 Solomonic Ethiopian urban networks
-[\[66\]](#ref-Pankhurst1982EthiopianTowns), coastal Portuguese
+[\[86\]](#ref-Pankhurst1982EthiopianTowns), coastal Portuguese
 fortresses and Zambezi *prazos* in Mozambique
-[\[67\]](#ref-Pradines2016PortugueseFortresses)[\[68\]](#ref-Newitt1995Mozambique)[\[69\]](#ref-Gilbert1970CoastalEast),
-southwestern Cape slavery, settler frontier movement and Khoikhoi
-demographic contraction between 1652AD and 1780AD
-[\[70\]](#ref-Shell1994ChildrenBondage)[\[71\]](#ref-ElphickGiliomee1989Shaping)[\[72\]](#ref-LaCroix2016KhoikhoiPopulation)[\[73\]](#ref-Guelke1976FrontierSettlement),
+[\[87\]](#ref-Pradines2016PortugueseFortresses)[\[88\]](#ref-Newitt1995Mozambique)[\[89\]](#ref-Gilbert1970CoastalEast),
+southwestern Cape slavery, settler demographic growth, Tswana state
+consolidation and Khoikhoi contraction between 1652AD and 1780AD
+[\[90\]](#ref-Shell1994ChildrenBondage)[\[91\]](#ref-ElphickGiliomee1989Shaping)[\[92\]](#ref-Ross1975TheWhite)[\[93\]](#ref-LaCroix2016KhoikhoiPopulation)[\[94\]](#ref-Guelke1976FrontierSettlement)[\[95\]](#ref-Gulbrandsen1993TheRise),
 and Western Indian Ocean plantation and highland economies across
 Madagascar, the Comoros and Mauritius
-[\[22\]](#ref-Larson2000HistoryMemory)[\[74\]](#ref-Beaujard2007EastAfricaMadagascar)[\[75\]](#ref-Campbell1991ImperialMadagascar)[\[76\]](#ref-Allen1999SlavesFreedmen).
+[\[22\]](#ref-Larson2000HistoryMemory)[\[96\]](#ref-Beaujard2007EastAfricaMadagascar)[\[97\]](#ref-Campbell1991ImperialMadagascar)[\[98\]](#ref-Allen1999SlavesFreedmen).
 Philip Curtin’s pioneering Atlantic census and Paul Lovejoy’s synthesis
 of continental slavery quantify the scale and regional selectivity of
 forced removals across Atlantic, Saharan and Indian Ocean routes
@@ -285,36 +284,36 @@ forced removals across Atlantic, Saharan and Indian Ocean routes
 For the colonial statistical transition (1880AD to 1975AD), NICETHI
 draws directly on archival statistical yearbooks and demographic surveys
 rather than secondary interpolations: the *Annuaire Statistique de
-l’Afrique Occidentale Française* [\[77\]](#ref-AOFAnnuaire1936), the
+l’Afrique Occidentale Française* [\[99\]](#ref-AOFAnnuaire1936), the
 *Annuaire Statistique de l’Afrique Équatoriale Française*
-[\[78\]](#ref-AEFAnnuaire1950), Cardinall’s 1931AD Gold Coast review
-[\[79\]](#ref-Cardinall1932GoldCoast), Robert Kuczynski’s exhaustive
+[\[100\]](#ref-AEFAnnuaire1950), Cardinall’s 1931AD Gold Coast review
+[\[101\]](#ref-Cardinall1932GoldCoast), Robert Kuczynski’s exhaustive
 two-volume critical audit of British colonial enumerations
 [\[30\]](#ref-Kuczynski1948DemographicSurvey1)[\[31\]](#ref-Kuczynski1949DemographicSurvey2),
 the 1940AD censuses of Portuguese Angola and Mozambique
-[\[80\]](#ref-Angola1940Censo)[\[81\]](#ref-Mozambique1940Censo), the
+[\[102\]](#ref-Angola1940Censo)[\[103\]](#ref-Mozambique1940Censo), the
 1955-1957AD Belgian Congo demographic sample survey
-[\[82\]](#ref-CongoBelge1958Enquete), the 1955-1956AD First Population
-Census of Sudan [\[83\]](#ref-Sudan1956Census), the 1948AD British East
+[\[104\]](#ref-CongoBelge1958Enquete), the 1955-1956AD First Population
+Census of Sudan [\[105\]](#ref-Sudan1956Census), the 1948AD British East
 Africa census and C. J. Martin’s methodological review
-[\[84\]](#ref-EastAfrica1948Census)[\[85\]](#ref-Martin1961EastAfrica),
+[\[106\]](#ref-EastAfrica1948Census)[\[107\]](#ref-Martin1961EastAfrica),
 and the 1956AD Federation of Rhodesia and Nyasaland census
-[\[86\]](#ref-CASO1960FederationCensus), cross-checked against
-historical monographs on labour migration, colonial urbanism and forced
-labour
-[\[87\]](#ref-CordellGregory1987AfricanPop)[\[88\]](#ref-Mitchell2007IHS)[\[89\]](#ref-Manchuelle1997WillingMigrants)[\[90\]](#ref-Keese2016WolofSenegal)[\[91\]](#ref-Gouellain1975Douala)[\[92\]](#ref-Coates2017PreliminaryConsiderations)[\[93\]](#ref-Pankhurst1968EconomicHistory)[\[94\]](#ref-Omar2001ScrambleHorn)[\[95\]](#ref-Fuller2011ItalyColonial)[\[96\]](#ref-Frederiksen2013SeeingThe)[\[97\]](#ref-Mudeka2016GenderedExclusion).
-Contemporary trajectories from 1960AD to 2025AD integrate official
+[\[108\]](#ref-CASO1960FederationCensus), cross-checked against
+historical monographs on labour migration, colonial public health,
+urbanism and forced labour
+[\[109\]](#ref-CordellGregory1987AfricanPop)[\[110\]](#ref-Mitchell2007IHS)[\[111\]](#ref-Manchuelle1997WillingMigrants)[\[112\]](#ref-Keese2016WolofSenegal)[\[113\]](#ref-Vrooman2025TheColonial)[\[114\]](#ref-Gouellain1975Douala)[\[115\]](#ref-Coates2017PreliminaryConsiderations)[\[116\]](#ref-Pankhurst1968EconomicHistory)[\[117\]](#ref-Omar2001ScrambleHorn)[\[118\]](#ref-Fuller2011ItalyColonial)[\[119\]](#ref-Frederiksen2013SeeingThe)[\[120\]](#ref-Mudeka2016GenderedExclusion).
+Modern trajectories from 1960AD to 2025AD integrate official
 post-colonial census reports from national statistical offices across
 West, Central, Horn, East, Southern and Insular Africa alongside the
 OECD/SWAC Africapolis morphological agglomeration database
-[\[8\]](#ref-OECD2024Africapolis)[\[98\]](#ref-Simkins2011SouthAfrica).
+[\[8\]](#ref-OECD2024Africapolis)[\[121\]](#ref-Simkins2011SouthAfrica)[\[122\]](#ref-Akinyoade2017CensusTaking).
 
 # Methodology
 
-## Four-Group Territorial Partitioning and Dual Vector-Raster Masking
+## Territorial Partitioning and Dual Vector-Raster Masking
 
 NICETHI organises 55 contemporary Sub-Saharan African and island
-jurisdictions (24.427.754 km²; 290.451 active 5-arcminute cells) into 23
+jurisdictions (24.427.754 km²; 300.897 active 5-arcminute cells) into 23
 chapters grouped into four historical regimes (Figure and Table ). Group
 1 (Ancient and Mediaeval Polities, 10000BC to 1885AD) opens with a
 pan-continental prehistoric watershed partition (Chapter 1, 16
@@ -355,7 +354,7 @@ Sudan, East Africa, and South-Central Africa and Mozambique.
 | Ch. | Chapter Title | Domain | Regions | Cities | Terminal Pop. |
 |:---|:---|:---|:---|:---|:---|
 | **1** | Prehistoric Sub-Saharan Africa | 10000BC to 1000BC | 16 | 1446 | 2,4M |
-| **2** | Ancient and Mediaeval Sudan and Nubia | 2500BC to 1821AD | 8 | 1169 | 3,83M |
+| **2** | Ancient and Mediaeval Upper Nile and Sudd | 2500BC to 1821AD | 8 | 97 | 3,83M |
 | **3** | Ancient and Mediaeval Ethiopia and the Horn | 1000BC to 1885AD | 9 | 1320 | 10,15M |
 | **4** | Early West Africa and the Sahel States | 1000BC to 1500AD | 11 | 3261 | 17,42M |
 | **5** | The Bantu Expansion Across Sub-Saharan Africa | 1000BC to 1500AD | 12 | 3185 | 16,66M |
@@ -386,7 +385,7 @@ geometries (10000BC through 2025AD) were constructed through a two-pass
 historical GIS protocol drawing on 161 vector files (63.519 features)
 spanning OpenHistoricalMap, HydroBASINS Level 6 watersheds, Murdock
 ethnographic regions
-[\[3\]](#ref-LehnerGrill2013HydroBASINS)[\[99\]](#ref-Murdock1959Africa),
+[\[3\]](#ref-LehnerGrill2013HydroBASINS)[\[123\]](#ref-Murdock1959Africa),
 ETH Zurich CShapes 2.0 [\[29\]](#ref-Weidmann2010CShapes), GADM 4.1, HDX
 COD-AB and geoBoundaries [\[7\]](#ref-Runfola2020GeoBoundaries). Pass-2
 independent visual inspection audited 40 regional and epochal crops (23
@@ -397,9 +396,9 @@ micro-enclaves while ensuring full island rasterisation across Cabo
 Verde, São Tomé and Príncipe, Comoros, Mayotte, Mauritius, Réunion,
 Seychelles, Rodrigues, Saint Helena and the Chagos archipelago.
 
-## Multi-Repository Archaeological Ingestion and Dual HYDE 3.5 and KK10 Kriging
+## Archaeological Ingestion and Biophysical Kriging
 
-Pre-industrial spatial population weights rely on 24.537 weighted
+Pre-industrial spatial population weights rely on 26.200 weighted
 domestic site-epoch records (11.199 assigned domestic records across
 6.970 unique coordinate sites) plus 2.732 cross-frontier records from
 HANDBOOK, compiled from nineteen primary scholarly and institutional
@@ -409,7 +408,7 @@ records), p3k14c [\[4\]](#ref-BIRD2022P3K14C) (1.620), XRONOS
 [\[5\]](#ref-Hinz2023XRONOS) (1.313), BantuFirst and RMCA Tervuren ADRAC
 [\[10\]](#ref-Bostoen2018BantuFirst)[\[38\]](#ref-Cornelissen2016RMCA)
 (1.557 combined), SARD IntChron Southern Africa (456), KITE East Africa
-2025 (261), Pleiades [\[100\]](#ref-Pleiades2024Africa) (150), UNESCO
+2025 (261), Pleiades [\[124\]](#ref-Pleiades2024Africa) (150), UNESCO
 African heritage listings (138), ROCEEH ROAD
 [\[36\]](#ref-Kandel2023ROAD) (99), Inhambane Mozambique heritage
 surveys (91), South African Iron Age burial registers (60), Cerasoni
@@ -435,18 +434,19 @@ residential density.
 | **NICETHI Domestic Total** | 11199 | 6970 | 9289 | 1910 | 82,94% |
 
 Archaeological site-record provenance across the four NICETHI
-jurisdictions (0% crowd-sourced content; 6.431 domestic HydroBASINS
+jurisdictions (0% crowd-sourced content; 6.593 domestic HydroBASINS
 catchments at 100% dual HYDE 3.5 and KK10 compliance).
 
-Site observations are aggregated onto 6.431 scale-adaptive domestic
-HydroBASINS Level 6 catchments covering 24,43M km² (26,33 catchments per
-100k km², maximum domestic area 23.489 km², zero catchments exceeding
-25.000 km², median Voronoi radius 31,72 km and 90th percentile 49,29 km)
-plus 383 cross-frontier conditioning catchments along the HANDBOOK
-border [\[3\]](#ref-LehnerGrill2013HydroBASINS). Every domestic
-catchment meets dual HYDE 3.5 and KK10 biophysical covariate compliance
-(100% pass rate), combining hydrological proximity, coastal access,
-arable soil fertility and elevation-climate suitability
+Site observations are aggregated onto 6.593 scale-adaptive domestic
+HydroBASINS Level 6 catchments (1.814 active domestic catchments; 26,99
+catchments per 100k km² across 24,43M km², maximum domestic area 23.489
+km², zero catchments exceeding 25.000 km², median Voronoi radius 32,08
+km and 90th percentile 49,52 km) plus 383 cross-frontier conditioning
+catchments along the HANDBOOK border
+[\[3\]](#ref-LehnerGrill2013HydroBASINS). Every domestic catchment meets
+dual HYDE 3.5 and KK10 biophysical covariate compliance (100% pass
+rate), combining hydrological proximity, coastal access, arable soil
+fertility and elevation-climate suitability
 [\[1\]](#ref-KleinGoldewijk2023)[\[2\]](#ref-Kaplan2011KK10).
 Freeman-Tukey variance-stabilised catchment intensities are regressed
 against five biophysical covariates via weighted least squares and
@@ -457,11 +457,12 @@ non-stationary Paciorek-Schervish Matérn ($\nu = 3/2$) residual kriging
 $$\gamma(u) = c_0 + (1 - c_0)\left[1 - c_1\left(1 + \frac{\sqrt{3}\,u}{\tau_1}\right)\exp\left(-\frac{\sqrt{3}\,u}{\tau_1}\right) - c_2\left(1 + \frac{\sqrt{3}\,u}{\tau_2}\right)\exp\left(-\frac{\sqrt{3}\,u}{\tau_2}\right)\right]$$
 
 where $u_{ij}$ is the dimensionless geodesic Voronoi lag, unclamped
-short-range correlation scale $\tau_1 = 1,41$ (clamped $\tau_1 = 1,35$),
-long-range scale $\tau_2 = 2,90$, mixture weights $c_1 = 0,80$ and
-$c_2 = 0,20$, and nugget-to-sill ratio $c_0 = 0,04$ (effective short
-range 43,63 to 45,76 km; residual $R^2 = 0,9991$ to $0,9992$ across all
-ten horizons).
+short-range correlation scale $\tau_1 = 1,53$ (calibrated
+$\tau_1 = 1,35$), long-range scale $\tau_2 = 2,90$, mixture weights
+$c_1 = 0,80$ and $c_2 = 0,20$, and nugget-to-sill ratio $c_0$ between
+0,0542 and 0,22 across horizons (effective short range 44,57 to 60,84
+km; residual $R^2$ ranging from 0,9739 to 0,9985 across all ten
+horizons).
 
 Biophysical calibration tailored strictly to NICETHI preserves
 high-elevation tropical agricultural cores across Ethiopia, Rwanda,
@@ -474,26 +475,26 @@ rural backgrounds, and organically prunes hyper-arid Saharan, Namib and
 Danakil dust. Along the Mauritania-Mali-Niger-Chad-Sudan northern
 frontier facing HANDBOOK, all 77 pre-1975 benchmark rasters undergo
 non-blurring 2D screened-Laplace (Helmholtz) multiplicative
-harmonisation inside a narrow border ribbon ($\le 18$ pixels, screening
-length 6,5 pixels):
+harmonisation inside a narrow border ribbon ($\le 34$ pixels, screening
+length 16 pixels):
 
 $$\left(\nabla^2 - \kappa^2\right) u = 0, \qquad p_{\text{new}} = p_{\text{old}}\,\exp(u)$$
 
 with Dirichlet log-ratio targets on the single-pixel interface facing
 HANDBOOK and $u = 0$ in the NICETHI interior, preserving 100% of
-interior fluvial and highland relief while eliminating artificial border
+interior fluvial and highland relief while dampening artificial border
 cliffs.
 
 <img src="figures/fig_02_nicethi_kriged_substrata.png" width="100%" style="display: block; margin: auto;" />
 
-## Pycnophylactic Sub-Administrative Disaggregation and Three-Phase Urban Reconciliation
+## Sub-Administrative Disaggregation and Urban Hierarchy
 
 For the statistical era (1900AD to 2025AD), NICETHI applies strictly
 mass-conserving pycnophylactic dasymetric disaggregation across
 time-varying historical and modern sub-administrative polygon regimes
 derived from colonial yearbooks, legislative boundary lineage records
 and geoBoundaries
-[\[7\]](#ref-Runfola2020GeoBoundaries)[\[77\]](#ref-AOFAnnuaire1936)[\[78\]](#ref-AEFAnnuaire1950):
+[\[7\]](#ref-Runfola2020GeoBoundaries)[\[99\]](#ref-AOFAnnuaire1936)[\[100\]](#ref-AEFAnnuaire1950):
 
 $$\hat{p}_i(t) = P_k(t) \cdot \frac{w_i(t)}{\sum_{j \in \Omega_k} w_j(t)}, \qquad \sum_{i \in \Omega_k} \hat{p}_i(t) = P_k(t)$$
 
@@ -515,10 +516,11 @@ Settlement gazetteers across all 23 chapters were compiled through
 evidence-only multi-wave ingestion from archaeological excavation
 reports, pre-colonial chronicles, colonial town rolls, national census
 locality tables and Africapolis [\[8\]](#ref-OECD2024Africapolis),
-yielding 13.132 canonical settlements (13.131 populated pan-domain
-series, 18.145 chapter-settlement trajectories and 66.190 dated
-population observations). A three-phase metropolitan reconciliation
-pipeline distinguishes legal city-proper limits (12.905 localities) from
+yielding 20.959 canonical settlements (drawn from 47.414
+chapter-settlement trajectories, 192.623 chapter observations and
+155.554 deduplicated settlement-year observations, including 15.902
+pre-1950 settlements). A three-phase metropolitan reconciliation
+pipeline distinguishes legal city-proper limits (20.733 localities) from
 morphological metropolitan agglomerations (226 deduplicated pan-domain
 agglomerations; 263 reconciled metro series across national-historical
 frames), enforcing explicit foundation dates on colonial mining, railway
@@ -566,53 +568,56 @@ relative error; worst-case error 5,60e-08).
 Geostatistical sharpness and texture diagnostics confirm that two-scale
 Matérn kriging preserves fine fluvial, coastal and highland relief
 without isotropic Voronoi blurring or float32 noise. Across the audited
-kriged and population rasters, minimum high-pass spatial sharpness
-reaches 0,2261 (visual kriged mean 0,2092; population raster mean
-0,2149), minimum directional gradient is 0,152 (kriged mean 0,1585), and
-maximum directional anisotropy stays bounded at 1,2546. Continuity
-checks across 1AD record a smooth global ratio of 1,2043, while isolated
-interior zero pixels remain at 1 to 5 cells (well below the 128-cell
-noise ceiling) and zero of 614 catalogued settlements below 5k
-inhabitants were lost during rasterisation across 900AD, 1400AD and
-1900AD.
+late-period benchmark surfaces, minimum high-pass spatial sharpness
+reaches 0,2337, minimum directional gradient reaches 0,1641 and maximum
+directional anisotropy stays bounded at 1,2258. Continuity checks across
+1AD record a smooth global ratio of 1,2043, while isolated interior zero
+pixels remain at 1 to 5 cells (well below the 128-cell noise ceiling)
+and zero of 614 catalogued settlements below 5k inhabitants were lost
+during rasterisation across 900AD, 1400AD and 1900AD.
 
 Pycnophylactic mass conservation was evaluated across all 81
 disaggregated benchmark years from 1900AD to 2025AD (Table ). Across
-30.911 unit-year evaluations - scaling from 12,93M disaggregated
-residents across 5 historical colonial divisions in 1900AD to 1,09B
-directly disaggregated sub-administrative residents across 553 active
-units in 2025AD (out of 1,22B domain total) - 100% of units conserved
-enumerated mass within float32 rounding tolerance, with a global
-worst-case unit relative error of 5,60e-08.
+30.911 continuous unit-year evaluations - scaling from 12,93M
+disaggregated residents across 5 historical colonial divisions in 1900AD
+to 1,09B directly disaggregated sub-administrative residents across 553
+active units in 2025AD (out of 1,22B domain total) - 100% of units
+conserved enumerated mass within float32 rounding tolerance, with a
+global worst-case unit relative error of 5,60e-08. Complementing
+continuous mass conservation, discrete integer scanline scaling across
+30 benchmark years (progressing sequentially from Admin-3 through
+Admin-2 and Admin-1 to chapter totals) matched target integer totals
+exactly (e.g. 1.185.655 across 2 units in 1900AD, 94.199.546 across 45
+units in 1955AD and 92.516.812 across 143 units in 1970AD), with a
+worst-case unit relative error of 7,85e-15.
 
-Cross-frontier Helmholtz harmonisation along the northern
-Mauritania-Mali-Niger-Chad-Sudan seam with HANDBOOK eliminated
-pre-existing border steps across all 77 pre-1975 rasters. Before
-harmonisation, cross-border median density steps ranged from 0,39 dex in
-1500AD and 0,45 dex in 1800AD to 0,63 dex in 1000AD and 0,64 dex in
-1900AD (95th-percentile steps up to 0,73 dex). After 2D screened-Laplace
-multiplicative blending over the 18-pixel border ribbon (6,5-pixel
-screening decay), both median and 95th-percentile border steps dropped
-to 0,00 dex across all 39 active frontier pixel pairs at every audited
-probe epoch (2000BC, 0AD, 1000AD, 1500AD, 1800AD and 1900AD), while
-restoring exact interior sub-administrative mass for all post-1700
-disaggregated years.
+Cross-frontier Helmholtz harmonisation along the
+Mauritania-Mali-Niger-Chad-Sudan seam with HANDBOOK smoothed density
+transitions across all 77 pre-1975 rasters. Before harmonisation, across
+646 to 844 active frontier pixel pairs per epoch, cross-border median
+density steps ranged from 0,34 dex in 1800AD and 1900AD to 0,44 dex in
+1000AD and 0,63 dex in 2000BC (95th-percentile steps 1,02 to 1,19 dex).
+After 2D screened-Laplace multiplicative blending over a border ribbon
+up to 34 pixels wide (16-pixel screening decay), 95th-percentile tail
+cliffs fell across every probed epoch (to 0,80-0,91 dex), while median
+steps dropped from 0,34 to 0,19 dex in 1800AD and from 0,34 to 0,21 dex
+in 1900AD without altering interior sub-administrative totals.
 
 | Audit Dimension | Observed NICETHI Metric | Quality Criterion |
 |:---|:---|:---|
-| **Active Land Footprint** | 290.451 cells (24,43M km²) | 40 of 40 mask crops passed |
-| **Archaeological Records (Domestic)** | 24.537 weighted (11.199 assigned; 6.970 unique) | 4,96x enrichment over global C14 |
+| **Active Land Footprint** | 300.897 cells (24,43M km²) | 40 of 40 mask crops passed |
+| **Archaeological Records (Domestic)** | 26.200 weighted (11.199 assigned; 6.970 unique) | 4,96x enrichment over global C14 |
 | **Regional Archive Share vs Crowd** | 82,94% regional; 0% crowd-sourced | Zero crowd-sourced records |
-| **HydroBASINS Level 6 Catchments** | 6.431 domestic; 383 northern buffer | Median Voronoi radius 31,72 km |
+| **HydroBASINS Level 6 Catchments** | 6.593 domestic (1.814 active); 383 buffer | Median Voronoi radius 32,08 km |
 | **Dual HYDE 3.5 and KK10 Compliance** | 100% (0 catchments above 25.000 km²) | Dual biophysical prior parity |
-| **Matérn Short-Range Scale (Raw / Cal.)** | 1,41 unclamped; 1,35 calibrated | Two-scale Matérn (nu = 3/2) |
-| **Variogram Residual Fit (10 Horizons)** | R² = 0,9991 to 0,9992 | Effective short range 43,6 to 45,8 km |
-| **Kriging High-Pass Sharpness (Min.)** | 0,2261 (pop. raster mean 0,2149) | Zero Voronoi blobs or blurring |
-| **Directional Gradient and Anisotropy** | min dx 0,152; max anisotropy 1,2546 | Isotropic radial proximity fields |
+| **Matérn Short-Range Scale (Raw / Cal.)** | 1,53 unclamped; 1,35 calibrated | Two-scale Matérn (nu = 3/2) |
+| **Variogram Residual Fit (10 Horizons)** | R² = 0,9739 to 0,9985 | Effective short range 44,6 to 60,8 km |
+| **Kriging High-Pass Sharpness (Min.)** | 0,2337 (late-period benchmark surface) | Zero Voronoi blobs or blurring |
+| **Directional Gradient and Anisotropy** | min dx 0,1641; max anisotropy 1,2258 | Isotropic radial proximity fields |
 | **Sub-5k Settlement Retention** | 614 of 614 retained (900, 1400, 1900AD) | Zero sub-5k locality dropouts |
-| **Sub-Admin Unit-Year Mass Checks** | 30.911 of 30.911 passed (81 years) | 100% pycnophylactic conservation |
-| **Worst-Case Unit Relative Error** | 5,6e-08 (float32 rounding precision) | Threshold below 1e-04 |
-| **HANDBOOK Frontier Seam Harmonisation** | 77 rasters; 0 dex across 39 seam pairs | Reduced from 0,39-0,64 dex pre-blend |
+| **Sub-Admin Unit-Year Mass Checks** | 30.911 of 30.911 passed (max err 5,6e-08) | Threshold below 1e-04 |
+| **Discrete Scanline Scaling (30 Yrs)** | 30 of 30 years passed (max err 7,85e-15) | Exact integer mass conservation |
+| **HANDBOOK Frontier Seam Harmonisation** | 77 rasters; 95th pct down to 0,8-0,91 dex | 34 px ribbon; 16 px screening decay |
 | **Canonical Urban Hierarchy Corpus** | 20.959 canonical (47.414 chap. series; 15.902 pre-1950) | 23 of 23 chapters 100% covered |
 
 Quantitative quality audit of NICETHI spatial masks, archaeological
@@ -621,7 +626,7 @@ HANDBOOK frontier harmonisation.
 
 # Results
 
-## Holocene Foraging, Food Production and Early Iron-Age Expansion (10000BC to 1000AD)
+## Holocene Foraging and Early Iron-Age Expansion (10000BC to 1000AD)
 
 Across the twelve millennia captured in NICETHI, Sub-Saharan Africa and
 its surrounding ocean islands trace four sharply differentiated
@@ -638,7 +643,7 @@ Early domestication of pearl millet, sorghum, African rice, teff, enset
 and yams, paired with cattle and small-stock pastoralism, established
 distinct agricultural hearths in the Sahel, the northern Horn and the
 Cameroon-Nigeria borderlands
-[\[21\]](#ref-Fattovich2010Aksum)[\[99\]](#ref-Murdock1959Africa).
+[\[21\]](#ref-Fattovich2010Aksum)[\[123\]](#ref-Murdock1959Africa).
 
 | Year | West & Sahel | Horn & Sudan | Central | East & Lakes | Southern | Islands | NICETHI Total |
 |:---|:---|:---|:---|:---|:---|:---|:---|
@@ -672,11 +677,11 @@ Kushite Napata and industrial Meroe, where monumental iron smelting
 supported dense riverine villages along the Shendi Reach before
 Christian kingdoms (Nobatia, Makuria and Alodia) reorganised settlement
 from the sixth century
-[\[24\]](#ref-Edwards2004NubianPast)[\[46\]](#ref-Adams1977Nubia)[\[47\]](#ref-Humphris2018IronSmelting).
+[\[24\]](#ref-Edwards2004NubianPast)[\[49\]](#ref-Adams1977Nubia)[\[51\]](#ref-Humphris2018IronSmelting).
 In the northern Horn, D’mt and the Aksumite kingdom linked highland
 grain terraces around Aksum and Yeha to Red Sea commerce through Adulis,
 sustaining 3,7M inhabitants across the Horn and Sudan by 0AD
-[\[21\]](#ref-Fattovich2010Aksum)[\[25\]](#ref-Phillipson2000FoundationsAfrican)[\[49\]](#ref-Zazzaro2013TheAncient).
+[\[21\]](#ref-Fattovich2010Aksum)[\[25\]](#ref-Phillipson2000FoundationsAfrican)[\[53\]](#ref-Zazzaro2013TheAncient).
 
 Simultaneously, West Africa emerged as the continent’s largest
 demographic engine. Clustered urbanism along the Inland Niger Delta at
@@ -684,30 +689,30 @@ Jenne-Jeno, early social complexity in the southern Chad Basin, Nok
 iron-working on the Jos Plateau and rising trans-Saharan exchange under
 Wagadou (Ancient Ghana) lifted West Africa and the Sahel from 914,7k in
 1000BC to 4,01M at 0AD and 9,98M by 1000AD
-[\[12\]](#ref-McIntosh1995JenneJeno)[\[45\]](#ref-Toba2026EmergenceSocial)[\[50\]](#ref-Mcintosh1981TheInland).
+[\[12\]](#ref-McIntosh1995JenneJeno)[\[48\]](#ref-Toba2026EmergenceSocial)[\[56\]](#ref-Mcintosh1981TheInland).
 Further south, Bantu-speaking agriculturalists and iron-workers expanded
 from the Cameroon Grassfields across equatorial rainforest corridors
 into the Congo Basin, the Great Lakes and southern savannas, raising
 Central, East and Southern Africa combined from 614,5k in 1000BC to
 6,94M by 1000AD
-[\[10\]](#ref-Bostoen2018BantuFirst)[\[23\]](#ref-Ehret1990PathsThe)[\[51\]](#ref-Mitchell2002SouthernAfrica).
+[\[10\]](#ref-Bostoen2018BantuFirst)[\[23\]](#ref-Ehret1990PathsThe)[\[63\]](#ref-Mitchell2002SouthernAfrica).
 On Madagascar and the Comoros, Austronesian maritime settlement merged
 with East African Bantu communities during the first millennium AD,
 establishing an Indian Ocean island population of 216,6k by 1000AD
-[\[74\]](#ref-Beaujard2007EastAfricaMadagascar).
+[\[96\]](#ref-Beaujard2007EastAfricaMadagascar).
 
-## Mediaeval State Consolidation, Crop Diffusion and the Atlantic Shock (1000AD to 1900AD)
+## Mediaeval Polities, New Crops and Atlantic Shock (1000AD to 1900AD)
 
 Between 1000AD and 1500AD, regional polities and long-distance trade
 networks carried NICETHI’s aggregate population from 20,71M to 37,99M
 (Figure panels B and C). In West Africa and the Sahel, Mali, Songhai,
 Kanem-Bornu, Hausa city-states, Ile-Ife and Benin sustained 17,49M
 inhabitants by 1500AD
-[\[11\]](#ref-Connah2001AfricanCivilizations)[\[60\]](#ref-Davis2000LeadershipStrategies).
+[\[11\]](#ref-Connah2001AfricanCivilizations)[\[78\]](#ref-Davis2000LeadershipStrategies).
 Across the Horn and Sudan, Zagwe and Solomonic highland expansion
 alongside the Islamic sultanates of Ifat and Adal and the emerging Funj
 confederacy in Sinnar brought regional totals to 5,79M
-[\[48\]](#ref-GonzalezRuibal2017SudansEastern)[\[65\]](#ref-Spaulding1985HeroicAge)[\[66\]](#ref-Pankhurst1982EthiopianTowns).
+[\[52\]](#ref-GonzalezRuibal2017SudansEastern)[\[85\]](#ref-Spaulding1985HeroicAge)[\[86\]](#ref-Pankhurst1982EthiopianTowns).
 In Equatorial and East Africa, interlacustrine kingdoms (Kitara,
 Buganda, Bunyoro, Rwanda and Burundi), Kongo-Luba-Lunda states, Swahili
 coral-stone ports (Kilwa, Mombasa, Malindi and Sofala) and the Zimbabwe
@@ -716,7 +721,7 @@ demographic reassessment places Great Zimbabwe’s urban peak near 18k
 inhabitants within a broader southern Zambezian population of 230k to
 275k by 1600AD) lifted Central, East and Southern Africa to 13,99M by
 1500AD
-[\[26\]](#ref-HortonMiddleton2000Swahili)[\[27\]](#ref-Pikirayi2001ZimbabweCulture)[\[53\]](#ref-ShadreckChiri1800WhatWas)[\[54\]](#ref-WynneJones2018SwahiliWorld)[\[56\]](#ref-Thornton1977KongoDemography).
+[\[26\]](#ref-HortonMiddleton2000Swahili)[\[27\]](#ref-Pikirayi2001ZimbabweCulture)[\[67\]](#ref-ShadreckChiri1800WhatWas)[\[70\]](#ref-WynneJones2018SwahiliWorld)[\[72\]](#ref-Thornton1977KongoDemography)[\[125\]](#ref-Alders2026TownlandsThe).
 
 <img src="figures/fig_03_nicethi_macro_trajectories.png" width="100%" style="display: block; margin: auto;" />
 
@@ -740,14 +745,14 @@ the Bight of Biafra, Oyo’s nineteenth-century collapse, Sahelian
 droughts and jihad warfare pushed West African totals down to 22,79M by
 1850AD before late-nineteenth-century Sokoto, Kano and coastal
 export-crop stability lifted numbers back to 33,71M in 1900AD
-[\[13\]](#ref-Curtin1969AtlanticCensus)[\[57\]](#ref-Law1977OyoEmpire)[\[58\]](#ref-Ogundiran2009OyoFrontier)[\[59\]](#ref-Havik2007PortOfGeba)[\[61\]](#ref-Last1967SokotoCaliphate)[\[62\]](#ref-Hamza2004DorayiKano)[\[63\]](#ref-Azarya1980TradersAnd).
+[\[13\]](#ref-Curtin1969AtlanticCensus)[\[74\]](#ref-Law1977OyoEmpire)[\[75\]](#ref-Ogundiran2009OyoFrontier)[\[77\]](#ref-Havik2007PortOfGeba)[\[80\]](#ref-Last1967SokotoCaliphate)[\[81\]](#ref-Hamza2004DorayiKano)[\[82\]](#ref-Azarya1980TradersAnd).
 Central Africa and Angola experienced an even longer demographic
 contraction: Atlantic slaving across Kongo, Loango and Angola reduced
 totals from 9,53M in 1700AD to 7M in 1850AD, and subsequent Congo Free
 State rubber coercion, French Equatorial concessionary extraction,
 forced labour in Portuguese Angola and epidemic sleeping sickness drove
 Central Africa to a historic nadir of 5,51M in 1920AD
-[\[14\]](#ref-Lovejoy2012Transformations)[\[56\]](#ref-Thornton1977KongoDemography)[\[78\]](#ref-AEFAnnuaire1950)[\[92\]](#ref-Coates2017PreliminaryConsiderations).
+[\[14\]](#ref-Lovejoy2012Transformations)[\[72\]](#ref-Thornton1977KongoDemography)[\[100\]](#ref-AEFAnnuaire1950)[\[115\]](#ref-Coates2017PreliminaryConsiderations).
 
 Conversely, regions less directly depleted by eighteenth-century
 Atlantic departures or buoyed by highland agriculture and new trade
@@ -755,24 +760,24 @@ corridors grew steadily across the same centuries. East Africa and the
 Great Lakes climbed from 9,26M in 1700AD to 12,56M in 1880AD before
 rinderpest, drought and caravan-era raiding caused a brief
 turn-of-the-century dip to 11,94M by 1920AD
-[\[67\]](#ref-Pradines2016PortugueseFortresses)[\[68\]](#ref-Newitt1995Mozambique)[\[69\]](#ref-Gilbert1970CoastalEast).
+[\[87\]](#ref-Pradines2016PortugueseFortresses)[\[88\]](#ref-Newitt1995Mozambique)[\[89\]](#ref-Gilbert1970CoastalEast).
 The Horn and Sudan rose from 8,1M in 1700AD to 11,65M in 1820AD before
 Mahdist warfare and the 1888-1892AD Great Ethiopian Famine (*Kifu Qen*)
 held totals flat near 11,49M through 1900AD
-[\[64\]](#ref-Ofahey1980StateDarFur)[\[93\]](#ref-Pankhurst1968EconomicHistory)[\[94\]](#ref-Omar2001ScrambleHorn).
+[\[83\]](#ref-Ofahey1980StateDarFur)[\[116\]](#ref-Pankhurst1968EconomicHistory)[\[117\]](#ref-Omar2001ScrambleHorn).
 Southern Africa experienced severe local contractions - notably the 54%
 collapse of southwestern Cape Khoikhoi numbers from roughly 50k in
 1652AD to 23k in 1780AD following land dispossession and the 1713AD
 smallpox epidemic, followed by early nineteenth-century *Mfecane*
 dislocations
-[\[70\]](#ref-Shell1994ChildrenBondage)[\[71\]](#ref-ElphickGiliomee1989Shaping)[\[72\]](#ref-LaCroix2016KhoikhoiPopulation)[\[73\]](#ref-Guelke1976FrontierSettlement) -
+[\[90\]](#ref-Shell1994ChildrenBondage)[\[91\]](#ref-ElphickGiliomee1989Shaping)[\[93\]](#ref-LaCroix2016KhoikhoiPopulation)[\[94\]](#ref-Guelke1976FrontierSettlement) -
 yet aggregate Southern African totals climbed from 5,26M in 1700AD to
 11,82M by 1900AD as mineral industrialisation accelerated around
-Kimberley and the Witwatersrand [\[98\]](#ref-Simkins2011SouthAfrica).
+Kimberley and the Witwatersrand [\[121\]](#ref-Simkins2011SouthAfrica).
 Across the Indian Ocean islands, Merina state consolidation in highland
 Madagascar and plantation indenture in Mauritius and Réunion lifted
 insular numbers from 1,44M in 1700AD to 2,1M by 1900AD
-[\[22\]](#ref-Larson2000HistoryMemory)[\[75\]](#ref-Campbell1991ImperialMadagascar)[\[76\]](#ref-Allen1999SlavesFreedmen).
+[\[22\]](#ref-Larson2000HistoryMemory)[\[97\]](#ref-Campbell1991ImperialMadagascar)[\[98\]](#ref-Allen1999SlavesFreedmen).
 
 Comparing NICETHI’s aggregate curve against Manning (2014) and Frankema
 and Jerven (2014) clarifies how spatial bottom-up aggregation reconciles
@@ -793,7 +798,7 @@ replace colonial administrative estimates, NICETHI converges closely
 onto modern statistical baselines (141,76M in 1950AD and 187,7M in
 1960AD; 225,45M by 1970AD).
 
-## Colonial Transitions, Post-1950 Acceleration and Regional Divergence (1900AD to 2025AD)
+## Colonial Transitions and Post-1950 Expansion (1900AD to 2025AD)
 
 During the twentieth century, Sub-Saharan Africa transitioned from the
 slowest-growing major world macro-region to the fastest. Between 1900AD
@@ -803,13 +808,13 @@ aggregate population by 81,3%, from 78,2M to 141,76M - an average
 compound rate of 1,2% per annum, though marked by deep regional
 disparities between booming Southern Africa (11,82M to 25,47M) and
 slowly recovering Central Africa (6,89M to 13,19M)
-[\[87\]](#ref-CordellGregory1987AfricanPop)[\[88\]](#ref-Mitchell2007IHS)[\[96\]](#ref-Frederiksen2013SeeingThe)[\[97\]](#ref-Mudeka2016GenderedExclusion).
+[\[109\]](#ref-CordellGregory1987AfricanPop)[\[110\]](#ref-Mitchell2007IHS)[\[119\]](#ref-Frederiksen2013SeeingThe)[\[120\]](#ref-Mudeka2016GenderedExclusion).
 Colonial labour corridors - Soninke migration from the Senegal River
 valley, Wolof groundnut expansion, Gold Coast cocoa booms, Copperbelt
 mining towns and Southern Rhodesian urban labour circuits - began
 shifting populations from interior savannas toward coastal ports and
 mining belts
-[\[79\]](#ref-Cardinall1932GoldCoast)[\[89\]](#ref-Manchuelle1997WillingMigrants)[\[90\]](#ref-Keese2016WolofSenegal)[\[91\]](#ref-Gouellain1975Douala)[\[95\]](#ref-Fuller2011ItalyColonial).
+[\[101\]](#ref-Cardinall1932GoldCoast)[\[111\]](#ref-Manchuelle1997WillingMigrants)[\[112\]](#ref-Keese2016WolofSenegal)[\[114\]](#ref-Gouellain1975Douala)[\[118\]](#ref-Fuller2011ItalyColonial).
 
 After 1950AD, rapid declines in infant and child mortality paired with
 persistently high total fertility rates initiated an extraordinary
@@ -827,53 +832,52 @@ surging more than eightfold from 56,51M in 1950AD to 469,32M in 2025AD
 (38,45% of NICETHI), propelled by Nigeria, Ghana, Ivory Coast, Senegal,
 Mali, Burkina Faso and Niger, where fertility decline in the Sahel
 remains incipient despite rapid rural-urban migration
-[\[32\]](#ref-NPC2010NigeriaCensus)[\[101\]](#ref-GSS2021GhanaPHC)[\[102\]](#ref-INS2022CoteIvoireRGPH)[\[103\]](#ref-ANSD2024SenegalRGPH5)[\[104\]](#ref-INSD2022BurkinaRGPH5)[\[105\]](#ref-INSTAT2023MaliRGPH5)[\[106\]](#ref-Mbaye2023FertilityEmployment)[\[107\]](#ref-Doumbia2019EthnographyUrban)[\[108\]](#ref-Souza2014EvidenceFor).
+[\[32\]](#ref-NPC2010NigeriaCensus)[\[126\]](#ref-GSS2021GhanaPHC)[\[127\]](#ref-INS2022CoteIvoireRGPH)[\[128\]](#ref-ANSD2024SenegalRGPH5)[\[129\]](#ref-INSD2022BurkinaRGPH5)[\[130\]](#ref-INSTAT2023MaliRGPH5)[\[131\]](#ref-Mbaye2023FertilityEmployment)[\[132\]](#ref-Doumbia2019EthnographyUrban)[\[133\]](#ref-Souza2014EvidenceFor).
 East Africa and the Great Lakes recorded the highest post-1950
 multiplier, rising nearly tenfold from 22,74M in 1950AD to 223,2M in
 2025AD (18,29% share), reaching 104,81 inhabitants per km² across
 Tanzania, Kenya, Uganda, Rwanda and Burundi
-[\[33\]](#ref-KNBS2019KenyaCensus)[\[109\]](#ref-NBSTanzania2022Census)[\[110\]](#ref-UBOS2024UgandaCensus)[\[111\]](#ref-Golaz2011TheVulnerability)[\[112\]](#ref-Kathare2024TheRole).
+[\[33\]](#ref-KNBS2019KenyaCensus)[\[134\]](#ref-NBSTanzania2022Census)[\[135\]](#ref-UBOS2024UgandaCensus)[\[136\]](#ref-Golaz2011TheVulnerability)[\[137\]](#ref-Kathare2024TheRole).
 
 The Horn of Africa and Sudan expanded nearly tenfold from 20,18M in
 1950AD to 195,19M in 2025AD (15,99% share) despite recurring droughts,
 Eritrea’s independence war, South Sudan’s secession and protracted
 regional displacement across Somalia and Sudan
-[\[35\]](#ref-CBS2009SudanCensus)[\[113\]](#ref-CSA2010EthiopiaCensus)[\[114\]](#ref-Alemu2026SpatialDistribution)[\[115\]](#ref-Bank2015EasternAfrica).
+[\[35\]](#ref-CBS2009SudanCensus)[\[138\]](#ref-CSA2010EthiopiaCensus)[\[139\]](#ref-Alemu2026SpatialDistribution)[\[140\]](#ref-Bank2015EasternAfrica).
 Central Africa and Angola grew tenfold from 13,19M in 1950AD to 132,19M
 in 2025AD (10,83% share), led by explosive expansion in the Democratic
 Republic of the Congo, Angola and Cameroon
-[\[116\]](#ref-INE2016AngolaRGPH)[\[117\]](#ref-BUCREP2010CameroonRGPH)[\[118\]](#ref-Bank2022AngolaThird)[\[119\]](#ref-Bank2021CentralAfrican).
+[\[141\]](#ref-INE2016AngolaRGPH)[\[142\]](#ref-BUCREP2010CameroonRGPH)[\[143\]](#ref-Bank2022AngolaThird)[\[144\]](#ref-Bank2021CentralAfrican).
 By contrast, Southern Africa - where South Africa, Botswana and Namibia
 entered sustained fertility decline decades earlier alongside severe
 1990s-2000s HIV/AIDS mortality - grew 6,6-fold from 25,47M in 1950AD to
 167,51M in 2025AD (13,72% share), while Mozambique, Zambia, Malawi and
 Zimbabwe maintained brisker expansion
-[\[34\]](#ref-StatsSA2023Census2022)[\[98\]](#ref-Simkins2011SouthAfrica)[\[120\]](#ref-StatsBotswana2022Census)[\[121\]](#ref-NSA2024NamibiaCensus)[\[122\]](#ref-Monamo2026EstimationDistrict)[\[123\]](#ref-ZIMSTAT2023ZimbabweCensus)[\[124\]](#ref-INEMozambique2019RGPH)[\[125\]](#ref-ZamStats2023ZambiaCensus)[\[126\]](#ref-NSOMalawi2019Census)[\[127\]](#ref-Bank2023SouthernAfrica).
+[\[34\]](#ref-StatsSA2023Census2022)[\[121\]](#ref-Simkins2011SouthAfrica)[\[145\]](#ref-StatsBotswana2022Census)[\[146\]](#ref-NSA2024NamibiaCensus)[\[147\]](#ref-Monamo2026EstimationDistrict)[\[148\]](#ref-ZIMSTAT2023ZimbabweCensus)[\[149\]](#ref-INEMozambique2019RGPH)[\[150\]](#ref-ZamStats2023ZambiaCensus)[\[151\]](#ref-NSOMalawi2019Census)[\[152\]](#ref-Bank2023SouthernAfrica).
 Across the African Ocean Islands, rapid demographic transition in
 Mauritius, Réunion and Seychelles contrasted sharply with sustained high
 growth in Madagascar and Comoros, lifting insular totals ninefold from
 3,66M in 1950AD to 33,07M in 2025AD
-[\[128\]](#ref-INSTAT2020MadagascarRGPH3)[\[129\]](#ref-INSEE2023ReunionMayotte)[\[130\]](#ref-StatsMauritius2023Census2022)[\[131\]](#ref-Garchitorena2025ChangesChild).
+[\[153\]](#ref-INSTAT2020MadagascarRGPH3)[\[154\]](#ref-INSEE2023ReunionMayotte)[\[155\]](#ref-StatsMauritius2023Census2022)[\[156\]](#ref-Garchitorena2025ChangesChild).
 
 ## Pan-African Urban Hierarchy and Metropolitan Concentration
 
 Tracking 20.959 canonical settlements across ten centuries exposes a
-structural transformation in African urban rank-size geometry (Figure
-and Table ). Pre-industrial urban networks across Sub-Saharan Africa
-were markedly polycentric rather than primate: Zipf rank-size slopes
-measured across the upper urban tail rose steadily from $q = 0,44$ in
-1000AD (when Nubian, Aksumite, Sahelian, forest-belt and Swahili towns
-formed dispersed regional nodes) to $q = 0,52$ in 1500AD and $q = 0,62$
-in 1850AD as hundreds of Yoruba, Hausa, Akan, Sahelian, Kongo,
-Ethiopian, Great Lakes, Tswana and Merina centres shared demographic
-weight
-[\[11\]](#ref-Connah2001AfricanCivilizations)[\[12\]](#ref-McIntosh1995JenneJeno)[\[52\]](#ref-CoqueryVidrovitch2005BantuCities).
+structural shift in African urban rank-size geometry (Figure and Table
+). Pre-industrial urban networks across Sub-Saharan Africa were markedly
+polycentric rather than primate: Zipf rank-size slopes measured across
+the upper urban tail rose steadily from $q = 0,44$ in 1000AD (when
+Nubian, Aksumite, Sahelian, forest-belt and Swahili towns formed
+dispersed regional nodes) to $q = 0,52$ in 1500AD and $q = 0,62$ in
+1850AD as hundreds of Yoruba, Hausa, Akan, Sahelian, Kongo, Ethiopian,
+Great Lakes, Tswana and Merina centres shared demographic weight
+[\[11\]](#ref-Connah2001AfricanCivilizations)[\[12\]](#ref-McIntosh1995JenneJeno)[\[64\]](#ref-CoqueryVidrovitch2005BantuCities).
 Colonial railway and port concentration steepened the hierarchy to
 $q = 0,75$ by 1950AD, and post-independence metropolitan primacy pushed
 the rank-size exponent to $q = 0,92$ by 2020AD. Within individual
-post-colonial regional chapters, Zipf fits tighten sharply
-($R^2 = 0,975$ to $0,996$), reflecting mature national urban hierarchies
-anchored by dominant commercial capitals.
+post-colonial regional chapters, Zipf fits tighten sharply ($R^2$
+ranging from 0,975 to 0,996), reflecting mature national urban
+hierarchies anchored by dominant commercial capitals.
 
 <img src="figures/fig_04_nicethi_urban_hierarchy.png" width="100%" style="display: block; margin: auto;" />
 
@@ -897,7 +901,7 @@ of historic market towns and high-density rural parishes into single
 contiguous clusters, contrasting sharply with compact legal city-proper
 municipalities such as Dar es Salaam proper (5,38M), Nairobi proper
 (4,4M) or Maputo and Beira’s rapidly densifying informal peripheries
-[\[8\]](#ref-OECD2024Africapolis)[\[132\]](#ref-Mottelson2023UrbanDensity)[\[133\]](#ref-Shannon2018SustainableUrbanization).
+[\[8\]](#ref-OECD2024Africapolis)[\[157\]](#ref-Mottelson2023UrbanDensity)[\[158\]](#ref-Shannon2018SustainableUrbanization).
 
 | Rank | Urban Centre | Country | Macro-Region | Spatial Scope | Peak Yr. | Peak Pop. |
 |:---|:---|:---|:---|:---|:---|:---|
@@ -938,20 +942,19 @@ supply far denser site inventories than the inner Congo rainforest,
 South Sudan’s Sudd marshes, eastern Angola, northern Mozambique or
 interior Somalia
 [\[9\]](#ref-Phillipson2005AfricanArch)[\[38\]](#ref-Cornelissen2016RMCA)[\[41\]](#ref-SAHRIS2024SouthAfrica).
-Although Freeman-Tukey variance stabilisation, empirical Bayes shrinkage
-and dual HYDE 3.5 and KK10 biophysical residual kriging prevent
-unexcavated basins from collapsing to zero, spatial density contrasts
-prior to 1500AD remain better constrained in surveyed basins than in
+Although Freeman-Tukey variance stabilisation, shrinkage estimators and
+dual HYDE 3.5 and KK10 biophysical residual kriging prevent unexcavated
+basins from collapsing to zero, spatial density contrasts prior to
+1500AD remain better constrained in surveyed basins than in
 low-visibility forest interiors.
 
-Second, early-modern aggregate population levels between 1650AD and
-1890AD remain subject to a structural historiographical bandwidth of
-roughly 15% to 25%. Because virtually no comprehensive household
-censuses survive outside Dutch Cape *opgaafrollen*, Portuguese island
-counts and selective missionary registers, reconciling Atlantic and
-Indian Ocean slave-export mortality with agricultural recovery rates
-depends on assumed base fertility and indirect warfare-famine
-multipliers
+Second, early-modern aggregate totals between 1650AD and 1890AD carry an
+uncertainty range of roughly 15% to 25%. Because virtually no
+comprehensive household censuses survive outside Dutch Cape
+*opgaafrollen*, Portuguese island counts and selective missionary
+registers, reconciling Atlantic and Indian Ocean slave-export mortality
+with agricultural recovery rates depends on assumed base fertility and
+indirect warfare-famine multipliers
 [\[13\]](#ref-Curtin1969AtlanticCensus)[\[15\]](#ref-Manning2014AfricanPop)[\[16\]](#ref-FrankemaJerven2014AfricanPop).
 NICETHI anchors early-modern provincial envelopes conservatively to
 local historical monographs and regional carrying capacities,
@@ -963,16 +966,16 @@ Third, colonial enumerations prior to 1948AD systematically undercounted
 mobile pastoralists, remote forest communities and tax-evading rural
 households, as Kuczynski documented in exhaustive detail across British
 West and East Africa
-[\[30\]](#ref-Kuczynski1948DemographicSurvey1)[\[31\]](#ref-Kuczynski1949DemographicSurvey2)[\[85\]](#ref-Martin1961EastAfrica).
+[\[30\]](#ref-Kuczynski1948DemographicSurvey1)[\[31\]](#ref-Kuczynski1949DemographicSurvey2)[\[107\]](#ref-Martin1961EastAfrica).
 Even after 1960AD, political contestation and civil conflict disrupted
 national statistical schedules in several major states: Nigeria has not
 completed a census since 2006AD (and its 1963AD census suffered
 documented regional inflation)
-[\[16\]](#ref-FrankemaJerven2014AfricanPop)[\[32\]](#ref-NPC2010NigeriaCensus);
+[\[16\]](#ref-FrankemaJerven2014AfricanPop)[\[32\]](#ref-NPC2010NigeriaCensus)[\[122\]](#ref-Akinyoade2017CensusTaking);
 the Democratic Republic of the Congo’s last full enumeration occurred in
 1984AD; Somalia last conducted a partial count in 1975AD; Eritrea has
 held no post-independence census; and Ethiopia’s last published national
-census dates to 2007AD [\[113\]](#ref-CSA2010EthiopiaCensus). For those
+census dates to 2007AD [\[138\]](#ref-CSA2010EthiopiaCensus). For those
 jurisdictions, post-2010 sub-administrative targets necessarily combine
 official national projections with satellite-assisted settlement
 distributions.
@@ -998,49 +1001,51 @@ Mali, Niger, Chad, Sudan, Somalia, Kenya and Namibia.
 # Conclusion
 
 NICETHI delivers a unified, spatially explicit twelve-millennium
-demographic reconstruction covering 24,43M km² and 55 contemporary
-jurisdictions across Sub-Saharan Africa, Madagascar, the Western Indian
-Ocean and the African Atlantic islands. Integrating 24.537 weighted
-domestic archaeological site-epoch observations (82,94% regional and
-scholarly provenance, 0% crowd-sourced), 6.431 scale-adaptive
-HydroBASINS catchments meeting 100% dual HYDE 3.5 and KK10 biophysical
-compliance, two-scale non-stationary Matérn ($\nu = 3/2$) residual
-kriging across ten horizons ($R^2 = 0,9992$), 2D screened-Laplace
-northern frontier harmonisation with HANDBOOK across 77 pre-1975
-benchmark rasters, strictly pycnophylactic sub-administrative
+demographic reconstruction covering 24,43M km² (300.897 active
+5-arcminute cells) and 55 contemporary jurisdictions across Sub-Saharan
+Africa, Madagascar, the Western Indian Ocean and the African Atlantic
+islands. Integrating 26.200 weighted domestic archaeological site-epoch
+observations (82,94% regional and scholarly provenance, 0%
+crowd-sourced), 6.593 scale-adaptive HydroBASINS catchments (1.814
+active domestic catchments) meeting 100% dual HYDE 3.5 and KK10
+biophysical compliance, two-scale non-stationary Matérn ($\nu = 3/2$)
+residual kriging across ten horizons ($R^2$ from 0,9739 to 0,9985), 2D
+screened-Laplace northern frontier harmonisation with HANDBOOK across 77
+pre-1975 benchmark rasters, strictly pycnophylactic sub-administrative
 disaggregation across 30.911 unit-year checks (maximum relative error
-5,60e-08) and 13.132 canonical settlements (263 reconciled metropolitan
+5,60e-08) alongside 30 discrete integer scanline years (worst-case error
+7,85e-15), and 20.959 canonical settlements (263 reconciled metropolitan
 series), NICETHI bridges prehistoric regional archaeology and
 twenty-first-century sub-national demography within a single internally
 consistent spatial archive.
 
 Viewing Sub-Saharan Africa and its adjacent oceanic islands across
 twelve millennia clarifies three enduring demographic patterns. First,
-ecological heterogeneity - above all the interplay of highland volcanic
-refugia, perennial floodplains, savanna-forest ecotones and tropical
-disease vectors - shaped pre-industrial population geography far more
-powerfully than proximity to ocean coasts, anchoring historical cores
-along the Nubian Nile, the Ethiopian and Great Lakes highlands, the
-Sahel-savanna belt and southern Zambezian plateaus. Second, the
+ecological heterogeneity - above all the interaction of highland
+volcanic refugia, perennial floodplains, savanna-forest ecotones and
+tropical disease vectors - shaped pre-industrial population geography
+far more powerfully than proximity to ocean coasts, anchoring historical
+cores along the Nubian Nile, the Ethiopian and Great Lakes highlands,
+the Sahel-savanna belt and southern Zambezian plateaus. Second, the
 two-century stagnation between 1700AD and 1900AD demonstrates how
 external slave-trade extraction, coercive colonial labour regimes and
 nineteenth-century epizootics (rinderpest) temporarily cancelled earlier
 agricultural carrying-capacity gains from New World crops across West
-and Central Africa. Third, the post-1950 demographic explosion - lifting
+and Central Africa. Third, the post-1950 demographic expansion - lifting
 numbers more than eightfold from 141,76M to 1,22B in three generations
 while transforming a historically polycentric settlement network into an
 archipelago of multi-million metropolitan corridors - represents the
 most rapid continental redistribution of human population in recorded
 history. Continuously joined to HANDBOOK across the Sahara-Sahel
-interface, NICETHI completes the African continental mosaic of Operation
-Viscount.
+interface, NICETHI forms the Sub-Saharan African and insular component
+of Operation Viscount.
 
 # Appendix
 
 ## Ten Chronological Kriging Horizons and Variogram Diagnostics
 
 Table reports domestic archaeological site totals, active HydroBASINS
-Level 6 catchments (out of 6.431 domestic basins), unclamped Matérn
+Level 6 catchments (out of 6.593 domestic basins), unclamped Matérn
 short-range correlation scales ($\tau_1$), effective short-range
 distances and residual $R^2$ values across all ten kriging horizons.
 Weighted archaeological observations peak during the Classical Aksum,
@@ -1050,24 +1055,24 @@ horizon (1.130 archaeological records across 547 basins), where written
 itineraries, missionary counts and early colonial registers supersede
 excavated sites as primary spatial anchors. Across all ten horizons,
 non-stationary Matérn variogram fits maintain residual $R^2$ between
-0,9991 and 0,9992 with remarkably stable unclamped $\tau_1$ values (1,38
-to 1,44, effective short range 43,63 to 45,76 km).
+0,9739 and 0,9985 with unclamped $\tau_1$ values spanning 1,39 to 1,90
+(effective short range 44,57 to 60,84 km).
 
 | Chronological Horizon | Sites | Basins | Raw Tau-1 | Short Range | Residual R² |
 |:---|:---|:---|:---|:---|:---|
-| **Late Pleistocene & Early Holocene (10000BC-6000BC)** | 1546 | 508 | 1,44 | 45,6 km | 0,9992 |
-| **Mid-Holocene Pastoral Neolithic (6000BC-3000BC)** | 1560 | 986 | 1,44 | 45,8 km | 0,9991 |
-| **Kerma & Late Neolithic Pre-Iron (3000BC-1000BC)** | 2020 | 1025 | 1,4 | 44,2 km | 0,9991 |
-| **Early Iron Age: Kush, Nok & Bantu (1000BC-300BC)** | 2517 | 1108 | 1,39 | 44,1 km | 0,9992 |
-| **Classical Aksum, Meroe & Jenne-Jeno (300BC-400AD)** | 3497 | 1323 | 1,38 | 43,8 km | 0,9992 |
-| **Late Antique Nubia, Ghana & Swahili (400AD-800AD)** | 2212 | 1125 | 1,4 | 44,5 km | 0,9992 |
-| **Early Mediaeval Sahel & Great Lakes (800AD-1200AD)** | 2459 | 1218 | 1,42 | 45,2 km | 0,9992 |
-| **High Mediaeval Mali, Zimbabwe & Solomonic (1200AD-1500AD)** | 2344 | 1200 | 1,42 | 45,1 km | 0,9992 |
-| **Early Modern Atlantic, Sahel & Swahili (1500AD-1800AD)** | 2096 | 1034 | 1,4 | 44,5 km | 0,9992 |
-| **Late Pre-Colonial Nineteenth Century (1800AD-1900AD)** | 1130 | 547 | 1,38 | 43,6 km | 0,9992 |
+| **Late Pleistocene & Early Holocene (10000BC-6000BC)** | 1546 | 508 | 1,51 | 48,6 km | 0,9878 |
+| **Mid-Holocene Pastoral Neolithic (6000BC-3000BC)** | 1560 | 986 | 1,9 | 60,8 km | 0,9749 |
+| **Kerma & Late Neolithic Pre-Iron (3000BC-1000BC)** | 2020 | 1025 | 1,55 | 49,6 km | 0,9748 |
+| **Early Iron Age: Kush, Nok & Bantu (1000BC-300BC)** | 2517 | 1108 | 1,51 | 48,4 km | 0,9772 |
+| **Classical Aksum, Meroe & Jenne-Jeno (300BC-400AD)** | 3497 | 1323 | 1,48 | 47,6 km | 0,9815 |
+| **Late Antique Nubia, Ghana & Swahili (400AD-800AD)** | 2212 | 1125 | 1,8 | 57,6 km | 0,9749 |
+| **Early Mediaeval Sahel & Great Lakes (800AD-1200AD)** | 2459 | 1218 | 1,65 | 52,9 km | 0,9739 |
+| **High Mediaeval Mali, Zimbabwe & Solomonic (1200AD-1500AD)** | 2344 | 1200 | 1,52 | 48,8 km | 0,9744 |
+| **Early Modern Atlantic, Sahel & Swahili (1500AD-1800AD)** | 2096 | 1034 | 1,47 | 47,3 km | 0,9817 |
+| **Late Pre-Colonial Nineteenth Century (1800AD-1900AD)** | 1130 | 547 | 1,39 | 44,6 km | 0,9985 |
 
 Weighted domestic archaeological site observations, active HydroBASINS
-Level 6 catchments (out of 6.431) and Matérn variogram parameters across
+Level 6 catchments (out of 6.593) and Matérn variogram parameters across
 ten chronological horizons.
 
 ## Historiographic Benchmark Comparison (1700AD to 1960AD)
@@ -1100,30 +1105,33 @@ Comparison of NICETHI Sub-Saharan population totals (1700AD to 1960AD)
 against Manning Table 4.1 Sub-Saharan totals and all-Africa series from
 Manning (2010) and Frankema and Jerven (2014).
 
-## Summary of Geostatistical, Frontier and Sub-Administrative Calibration Parameters
+## Calibration Parameters Summary
 
-NICETHI’s continuous 5-arcminute population surfaces cover 290.451
+NICETHI’s continuous 5-arcminute population surfaces cover 300.897
 active land cells across 24,43M km² from 10000BC to 2025AD.
-Non-stationary Matérn ($\nu = 3/2$) residual kriging across 6.431
-domestic HydroBASINS Level 6 catchments (median Voronoi radius 31,72 km;
-100% dual HYDE 3.5 and KK10 compliance) and 383 northern frontier
-catchments yielded an unclamped global short-range scale $\tau_1 = 1,41$
-(calibrated $\tau_1 = 1,35$, long-range $\tau_2 = 2,90$, nugget-to-sill
-ratio 0,04, residual $R^2 = 0,9991$ to $0,9992$). Screened-Laplace
-multiplicative blending over an 18-pixel border ribbon (screening decay
-6,5 pixels) eliminated all pre-existing 0,39 to 0,64 dex border steps
-against HANDBOOK across 77 pre-1975 rasters (0,00 dex post-harmonisation
-step across all 39 seam pairs). Pycnophylactic sub-administrative
-disaggregation enforced exact mass conservation across 81 benchmark
-years from 1900AD to 2025AD (30.911 unit-year checks, up to 607 active
-units in a single benchmark year, 100% pass rate, worst-case unit
-relative error 5,60e-08). Together, these parameters anchor all 23
+Non-stationary Matérn ($\nu = 3/2$) residual kriging across 6.593
+domestic HydroBASINS Level 6 catchments (1.814 active; median Voronoi
+radius 32,08 km; 100% dual HYDE 3.5 and KK10 compliance) and 383
+northern frontier catchments yielded an unclamped global short-range
+scale $\tau_1 = 1,53$ (calibrated $\tau_1 = 1,35$, long-range
+$\tau_2 = 2,90$, nugget-to-sill ratio 0,0542 to 0,22, residual $R^2$
+ranging from 0,9739 to 0,9985). Screened-Laplace multiplicative blending
+over a border ribbon up to 34 pixels wide (screening decay 16 pixels)
+across 77 pre-1975 rasters reduced 95th-percentile border steps against
+HANDBOOK from 1,02-1,19 dex down to 0,80-0,91 dex and lowered
+late-precolonial median cliffs in 1800AD and 1900AD to 0,19-0,21 dex.
+Pycnophylactic sub-administrative disaggregation enforced mass
+conservation across 81 benchmark years from 1900AD to 2025AD (30.911
+unit-year checks, up to 607 active units in a single benchmark year,
+100% pass rate, worst-case unit relative error 5,60e-08), complemented
+by discrete integer scanline scaling across 30 benchmark years
+(worst-case error 7,85e-15). Together, these parameters anchor all 23
 constituent regional studies and gazetteers into a continuous
 Sub-Saharan and oceanic population grid.
 
 # Sources
 
-<div id="refs" class="references csl-bib-body" data-entry-spacing="0">
+<div id="refs" class="references csl-bib-body" entry-spacing="0">
 
 <div id="ref-KleinGoldewijk2023" class="csl-entry">
 
@@ -1561,9 +1569,39 @@ Archaeological Review*, 2015,
 
 </div>
 
-<div id="ref-Toba2026EmergenceSocial" class="csl-entry">
+<div id="ref-Mitchell2015DiscontinuitiesHunter" class="csl-entry">
 
 <span class="csl-left-margin">45.
+</span><span class="csl-right-inline">Mitchell, Peter J.
+“Discontinuities in Hunter-Gatherer Prehistory in Southern African
+Drylands.” *Journal of Anthropological Archaeology*, 2015,
+<https://doi.org/10.1016/j.jaa.2016.07.001>.</span>
+
+</div>
+
+<div id="ref-Miller2019OstrichEggshell" class="csl-entry">
+
+<span class="csl-left-margin">46.
+</span><span class="csl-right-inline">Miller, Jennifer M., and Elizabeth
+A. Sawchuk. “Ostrich Eggshell Bead Diameter in the Holocene: Regional
+Variation with the Spread of Herding in Eastern and Southern Africa.”
+*PLOS ONE*, 2019, <https://doi.org/10.1371/journal.pone.0225143>.</span>
+
+</div>
+
+<div id="ref-Goldstein2025CulturalEconomic" class="csl-entry">
+
+<span class="csl-left-margin">47.
+</span><span class="csl-right-inline">Goldstein, Steven T., et al.
+“Cultural, Economic, and Settlement Shifts over the Last 9,000 Years at
+Kakapel Rockshelter, Western Kenya.” *PLOS One*, 2025,
+<https://doi.org/10.1371/journal.pone.0328805>.</span>
+
+</div>
+
+<div id="ref-Toba2026EmergenceSocial" class="csl-entry">
+
+<span class="csl-left-margin">48.
 </span><span class="csl-right-inline">Lange, Dierk. “The Emergence of
 Social Complexity in the Southern Chad Basin Towards 500 BC:
 Archaeological and Other Evidence.” *Borno Museum Society Newsletter*,
@@ -1573,16 +1611,26 @@ Archaeological and Other Evidence.” *Borno Museum Society Newsletter*,
 
 <div id="ref-Adams1977Nubia" class="csl-entry">
 
-<span class="csl-left-margin">46.
+<span class="csl-left-margin">49.
 </span><span class="csl-right-inline">Adams, William Y. *Nubia: Corridor
 to Africa*. Princeton University Press, 1977,
 <https://archive.org/details/nubiacorridortoa00adam>.</span>
 
 </div>
 
+<div id="ref-Humphris2017NewRadiocarbon" class="csl-entry">
+
+<span class="csl-left-margin">50.
+</span><span class="csl-right-inline">Humphris, Jane, and Thomas
+Scheibner. “A New Radiocarbon Chronology for Ancient Iron Production in
+the Meroe Region of Sudan.” *African Archaeological Review*, 2017,
+<https://doi.org/10.1007/s10437-017-9267-x>.</span>
+
+</div>
+
 <div id="ref-Humphris2018IronSmelting" class="csl-entry">
 
-<span class="csl-left-margin">47.
+<span class="csl-left-margin">51.
 </span><span class="csl-right-inline">Humphris, Jane. “Iron Smelting in
 Sudan: Experimental Archaeology at the Royal City of Meroe.” *Taylor &
 Francis*, 2018, <https://doi.org/10.1080/00934690.2018.1479085>.</span>
@@ -1591,7 +1639,7 @@ Francis*, 2018, <https://doi.org/10.1080/00934690.2018.1479085>.</span>
 
 <div id="ref-GonzalezRuibal2017SudansEastern" class="csl-entry">
 
-<span class="csl-left-margin">48.
+<span class="csl-left-margin">52.
 </span><span class="csl-right-inline">Gonzalez-Ruibal, Alfredo, and
 Alvaro Falquina. “In Sudan’s Eastern Borderland: Frontier Societies of
 the Qwara Region (Ca. AD 600–1850).” *Journal of African Archaeology*,
@@ -1602,7 +1650,7 @@ vol. 15, 2017, pp. 173-201,
 
 <div id="ref-Zazzaro2013TheAncient" class="csl-entry">
 
-<span class="csl-left-margin">49.
+<span class="csl-left-margin">53.
 </span><span class="csl-right-inline">Zazzaro, Chiara. “The Ancient Red
 Sea Port of Adulis and the Eritrean Coastal Region, Previous
 Investigations and Museum Collections.” *University of Michigan Press*,
@@ -1610,9 +1658,28 @@ Investigations and Museum Collections.” *University of Michigan Press*,
 
 </div>
 
+<div id="ref-Agostini2020LuisaSernicola" class="csl-entry">
+
+<span class="csl-left-margin">54.
+</span><span class="csl-right-inline">Agostini, Alessio. “Luisa
+Sernicola, Ancient Settlement Patterns in the Area of Aksum (Tigray,
+Northern Ethiopia)—Ca. 900 BCE–800/850 CE.” *Aethiopica*, 2020,
+<https://doi.org/10.15460/aethiopica.22.0.1277>.</span>
+
+</div>
+
+<div id="ref-Insoll2017FirstFootsteps" class="csl-entry">
+
+<span class="csl-left-margin">55.
+</span><span class="csl-right-inline">Insoll, Timothy. “First Footsteps
+in the Archaeology of Harar, Ethiopia.” *Journal of Islamic
+Archaeology*, 2017, <https://doi.org/10.1558/jia.35273>.</span>
+
+</div>
+
 <div id="ref-Mcintosh1981TheInland" class="csl-entry">
 
-<span class="csl-left-margin">50.
+<span class="csl-left-margin">56.
 </span><span class="csl-right-inline">McIntosh, Roderick J., and Susan
 Keech McIntosh. “The Inland Niger Delta Before the Empire of Mali:
 Evidence from Jenne-Jeno.” *The Journal of African History*, 1981,
@@ -1620,9 +1687,67 @@ Evidence from Jenne-Jeno.” *The Journal of African History*, 1981,
 
 </div>
 
+<div id="ref-Mcintosh1988FromStone" class="csl-entry">
+
+<span class="csl-left-margin">57.
+</span><span class="csl-right-inline">McIntosh, Susan Keech, and
+Roderick J. McIntosh. “From Stone to Metal: New Perspectives on the
+Later Prehistory of West Africa.” *Journal of World Prehistory*, 1988,
+<https://doi.org/10.1007/bf00975123>.</span>
+
+</div>
+
+<div id="ref-Cisse2010GaoSaney" class="csl-entry">
+
+<span class="csl-left-margin">58.
+</span><span class="csl-right-inline">Cisse, Mamadou. *Archaeological
+Investigations of Early Trade and Urbanism at Gao Saney (Mali)*. Rice
+University, 2010,
+<https://scholar.google.com/scholar?q=Archaeological%20Investigations%20of%20Early%20Trade%20and%20Urbanism%20at%20Gao%20Saney%20%28Mali%29>.</span>
+
+</div>
+
+<div id="ref-Mcdougall1985TheView" class="csl-entry">
+
+<span class="csl-left-margin">59.
+</span><span class="csl-right-inline">McDougall, E. Ann. “The View from
+Awdaghust: War, Trade and Social Change in the Southwestern Sahara, from
+the Eighth to the Fifteenth Century.” *The Journal of African History*,
+1985, <https://www.jstor.org/stable/181836>.</span>
+
+</div>
+
+<div id="ref-Posnansky2015BeghoLife" class="csl-entry">
+
+<span class="csl-left-margin">60.
+</span><span class="csl-right-inline">Posnansky, Merrick. “Begho: Life
+and Times.” *Journal of West African History*, 2015,
+<https://doi.org/10.14321/jwestafrihist.1.2.0095>.</span>
+
+</div>
+
+<div id="ref-Connah1967NewLight" class="csl-entry">
+
+<span class="csl-left-margin">61.
+</span><span class="csl-right-inline">Connah, Graham. “NEW LIGHT ON THE
+BENIN CITY WALLS.” *Journal of the Historical Society of Nigeria*, 1967,
+<https://www.jstor.org/stable/41856902>.</span>
+
+</div>
+
+<div id="ref-Dueppen2016TheArchaeology" class="csl-entry">
+
+<span class="csl-left-margin">62.
+</span><span class="csl-right-inline">Dueppen, Stephen A. “The
+Archaeology of West Africa, Ca. 800 BCE to 1500 CE.” *History Compass*,
+vol. 14, no. 6, 2016, pp. 247-63,
+<https://doi.org/10.1111/hic3.12316>.</span>
+
+</div>
+
 <div id="ref-Mitchell2002SouthernAfrica" class="csl-entry">
 
-<span class="csl-left-margin">51.
+<span class="csl-left-margin">63.
 </span><span class="csl-right-inline">Mitchell, Peter. *The Archaeology
 of Southern Africa*. Cambridge University Press, 2002,
 <https://www.cambridge.org/9780521794077>.</span>
@@ -1631,7 +1756,7 @@ of Southern Africa*. Cambridge University Press, 2002,
 
 <div id="ref-CoqueryVidrovitch2005BantuCities" class="csl-entry">
 
-<span class="csl-left-margin">52.
+<span class="csl-left-margin">64.
 </span><span class="csl-right-inline">Coquery-Vidrovitch, Catherine.
 *The History of African Cities South of the Sahara: Bantu Cities*.
 Markus Wiener Publishers, 2005,
@@ -1639,19 +1764,57 @@ Markus Wiener Publishers, 2005,
 
 </div>
 
+<div id="ref-Russell2014ModellingThe" class="csl-entry">
+
+<span class="csl-left-margin">65.
+</span><span class="csl-right-inline">Russell, Thembi, et al. “Modelling
+the Spread of Farming in the Bantu-Speaking Regions of Africa: An
+Archaeology-Based Phylogeography.” *PLoS ONE*, 2014,
+<https://doi.org/10.1371/journal.pone.0087854>.</span>
+
+</div>
+
+<div id="ref-Killick2009CairoToCape" class="csl-entry">
+
+<span class="csl-left-margin">66.
+</span><span class="csl-right-inline">Killick, David. “Cairo to Cape,
+the Spread of Metallurgy Through Eastern and Southern Africa.” *Journal
+of Archaeological Research*, vol. 17, 2009, pp. 293-332,
+<https://doi.org/10.1007/s10963-009-9025-3>.</span>
+
+</div>
+
 <div id="ref-ShadreckChiri1800WhatWas" class="csl-entry">
 
-<span class="csl-left-margin">53.
-</span><span class="csl-right-inline">Shadreck Chirikure, Foreman
-Bandama, Thomas Moultrie. “What Was the Population of Great Zimbabwe
-(CE1000 – 1800)?” *PLOS ONE*, 1800,
+<span class="csl-left-margin">67.
+</span><span class="csl-right-inline">Chirikure, Shadreck, et al. “What
+Was the Population of Great Zimbabwe (CE1000 – 1800)?” *PLOS ONE*, 2017,
 <https://doi.org/10.1371/journal.pone.0178335>.</span>
+
+</div>
+
+<div id="ref-Chirikure2019NewPerspectives" class="csl-entry">
+
+<span class="csl-left-margin">68.
+</span><span class="csl-right-inline">Chirikure, Shadreck. “New
+Perspectives on the Political Economy of Great Zimbabwe.” *Journal of
+Archaeological Research*, 2019,
+<https://doi.org/10.1007/s10814-019-09133-w>.</span>
+
+</div>
+
+<div id="ref-Spear2000EarlySwahili" class="csl-entry">
+
+<span class="csl-left-margin">69.
+</span><span class="csl-right-inline">Spear, Thomas. “Early Swahili
+History Reconsidered.” *The International Journal of African Historical
+Studies*, 2000, <https://www.jstor.org/stable/220649>.</span>
 
 </div>
 
 <div id="ref-WynneJones2018SwahiliWorld" class="csl-entry">
 
-<span class="csl-left-margin">54.
+<span class="csl-left-margin">70.
 </span><span class="csl-right-inline">Wynne-Jones, Stephanie, and Adria
 LaViolette. *The Swahili World*. Routledge, 2018,
 <https://doi.org/10.4324/9781315691459>.</span>
@@ -1660,7 +1823,7 @@ LaViolette. *The Swahili World*. Routledge, 2018,
 
 <div id="ref-WynneJones2018TheMultiple" class="csl-entry">
 
-<span class="csl-left-margin">55.
+<span class="csl-left-margin">71.
 </span><span class="csl-right-inline">Wynne-Jones, Stephanie. “The
 Multiple Territories of Swahili Urban Landscapes.” *Taylor & Francis*,
 2018, <https://doi.org/10.1080/00438243.2016.1179128>.</span>
@@ -1669,7 +1832,7 @@ Multiple Territories of Swahili Urban Landscapes.” *Taylor & Francis*,
 
 <div id="ref-Thornton1977KongoDemography" class="csl-entry">
 
-<span class="csl-left-margin">56.
+<span class="csl-left-margin">72.
 </span><span class="csl-right-inline">Thornton, John K. “Demography and
 History in the Kingdom of Kongo, 1550–1750.” *The Journal of African
 History*, vol. 18, no. 4, 1977, pp. 507-30,
@@ -1677,9 +1840,19 @@ History*, vol. 18, no. 4, 1977, pp. 507-30,
 
 </div>
 
+<div id="ref-Ferreira2011TheSuppression" class="csl-entry">
+
+<span class="csl-left-margin">73.
+</span><span class="csl-right-inline">Ferreira, Roquinaldo. “The
+Suppression of the Slave Trade and Slave Departures from Angola,
+1830s-1860s.” *História Unisinos*, 2011,
+<https://doi.org/10.4013/htu.2011.151.01>.</span>
+
+</div>
+
 <div id="ref-Law1977OyoEmpire" class="csl-entry">
 
-<span class="csl-left-margin">57.
+<span class="csl-left-margin">74.
 </span><span class="csl-right-inline">Law, Robin. *The Oyo Empire, c.
 1600–c. 1836: A West African Imperialism in the Era of the Atlantic
 Slave Trade*. Clarendon Press, 1977,
@@ -1689,7 +1862,7 @@ Slave Trade*. Clarendon Press, 1977,
 
 <div id="ref-Ogundiran2009OyoFrontier" class="csl-entry">
 
-<span class="csl-left-margin">58.
+<span class="csl-left-margin">75.
 </span><span class="csl-right-inline">Ogundiran, Akinwumi. “Material
 Life and Domestic Economy in a Frontier of the Oyo Empire During the
 Mid-Atlantic Age.” *International Journal of African Historical
@@ -1698,9 +1871,19 @@ Studies*, vol. 42, no. 3, 2009, pp. 351-85,
 
 </div>
 
+<div id="ref-Monroe2014DahomeySlavery" class="csl-entry">
+
+<span class="csl-left-margin">76.
+</span><span class="csl-right-inline">Monroe, J. Cameron. “Cities,
+Slavery, and Rural Ambivalence in Precolonial Dahomey.” Cambridge
+University Press, 2014,
+<https://scholar.google.com/scholar?q=Cities%2C%20Slavery%2C%20and%20Rural%20Ambivalence%20in%20Precolonial%20Dahomey>.</span>
+
+</div>
+
 <div id="ref-Havik2007PortOfGeba" class="csl-entry">
 
-<span class="csl-left-margin">59.
+<span class="csl-left-margin">77.
 </span><span class="csl-right-inline">Havik, Philip J. “The Port of Geba
 (West-Africa): At the Crossroads of Afro-Atlantic Trade and Culture.”
 *Mande Studies*, 2007,
@@ -1710,7 +1893,7 @@ Studies*, vol. 42, no. 3, 2009, pp. 351-85,
 
 <div id="ref-Davis2000LeadershipStrategies" class="csl-entry">
 
-<span class="csl-left-margin">60.
+<span class="csl-left-margin">78.
 </span><span class="csl-right-inline">Davis, Richard. *Leadership
 Strategies in Medieval West African Cities of Ghana, Mali, Songhai*.
 University of California African Studies, 2000,
@@ -1718,9 +1901,19 @@ University of California African Studies, 2000,
 
 </div>
 
+<div id="ref-MacDonald2012WalledSegou" class="csl-entry">
+
+<span class="csl-left-margin">79.
+</span><span class="csl-right-inline">MacDonald, Kevin C. “The Least of
+Their Inhabited Villages Are Fortified: The Walled Settlements of
+Segou.” *Azania: Archaeological Research in Africa*, vol. 47, no. 3,
+2012, pp. 343-64, <https://doi.org/10.1080/0067270X.2012.707478>.</span>
+
+</div>
+
 <div id="ref-Last1967SokotoCaliphate" class="csl-entry">
 
-<span class="csl-left-margin">61.
+<span class="csl-left-margin">80.
 </span><span class="csl-right-inline">Last, Murray. *The Sokoto
 Caliphate*. Longmans, 1967,
 <https://archive.org/details/sokotocaliphate0000last>.</span>
@@ -1729,7 +1922,7 @@ Caliphate*. Longmans, 1967,
 
 <div id="ref-Hamza2004DorayiKano" class="csl-entry">
 
-<span class="csl-left-margin">62.
+<span class="csl-left-margin">81.
 </span><span class="csl-right-inline">Hamza, Ibrahim. “Slavery and
 Plantation Society at Dorayi in Kano Emirate.” Africa World Press, 2004,
 <https://scholar.google.com/scholar?q=Slavery%20and%20Plantation%20Society%20at%20Dorayi%20in%20Kano%20Emirate>.</span>
@@ -1738,7 +1931,7 @@ Plantation Society at Dorayi in Kano Emirate.” Africa World Press, 2004,
 
 <div id="ref-Azarya1980TradersAnd" class="csl-entry">
 
-<span class="csl-left-margin">63.
+<span class="csl-left-margin">82.
 </span><span class="csl-right-inline">Azarya, Victor. “Traders and the
 Center in Massina, Kong, and Samori’s State.” *The International Journal
 of African Historical Studies*, 1980,
@@ -1748,16 +1941,25 @@ of African Historical Studies*, 1980,
 
 <div id="ref-Ofahey1980StateDarFur" class="csl-entry">
 
-<span class="csl-left-margin">64.
+<span class="csl-left-margin">83.
 </span><span class="csl-right-inline">O’Fahey, Rex S. *State and Society
 in Dar Fur*. C. Hurst; Co., 1980,
 <https://archive.org/details/statesocietyinda0000ofah>.</span>
 
 </div>
 
+<div id="ref-Crawford1951FungSennar" class="csl-entry">
+
+<span class="csl-left-margin">84.
+</span><span class="csl-right-inline">Crawford, Osbert Guy Stanhope.
+*The Fung Kingdom of Sennar*. John Bellows Ltd., 1951,
+<https://archive.org/details/crawford-the-fung-kingdom-of-sennar>.</span>
+
+</div>
+
 <div id="ref-Spaulding1985HeroicAge" class="csl-entry">
 
-<span class="csl-left-margin">65.
+<span class="csl-left-margin">85.
 </span><span class="csl-right-inline">Spaulding, Jay. *The Heroic Age in
 Sinnar*. Michigan State University African Studies Center, 1985,
 <https://archive.org/details/heroicageinsinna0000spau>.</span>
@@ -1766,7 +1968,7 @@ Sinnar*. Michigan State University African Studies Center, 1985,
 
 <div id="ref-Pankhurst1982EthiopianTowns" class="csl-entry">
 
-<span class="csl-left-margin">66.
+<span class="csl-left-margin">86.
 </span><span class="csl-right-inline">Pankhurst, Richard. *History of
 Ethiopian Towns from the Middle Ages to the Early Nineteenth Century*.
 Franz Steiner Verlag, 1982,
@@ -1776,7 +1978,7 @@ Franz Steiner Verlag, 1982,
 
 <div id="ref-Pradines2016PortugueseFortresses" class="csl-entry">
 
-<span class="csl-left-margin">67.
+<span class="csl-left-margin">87.
 </span><span class="csl-right-inline">Pradines, Stephane. “Portuguese
 Fortresses in East Africa.” *Fortress Study Group*, 2016,
 <https://scholar.google.com/scholar?q=Layout%201>.</span>
@@ -1785,7 +1987,7 @@ Fortresses in East Africa.” *Fortress Study Group*, 2016,
 
 <div id="ref-Newitt1995Mozambique" class="csl-entry">
 
-<span class="csl-left-margin">68.
+<span class="csl-left-margin">88.
 </span><span class="csl-right-inline">Newitt, Malyn. *A History of
 Mozambique*. Indiana University Press, 1995,
 <https://archive.org/details/historyofmozambi0000newi>.</span>
@@ -1794,7 +1996,7 @@ Mozambique*. Indiana University Press, 1995,
 
 <div id="ref-Gilbert1970CoastalEast" class="csl-entry">
 
-<span class="csl-left-margin">69.
+<span class="csl-left-margin">89.
 </span><span class="csl-right-inline">Gilbert, Erik. “Coastal East
 Africa and the Western Indian Ocean: Long-Distance Trade, Empire,
 Migration, and Regional Unity, 1750-1970.” *The History Teacher*, 1970,
@@ -1804,7 +2006,7 @@ Migration, and Regional Unity, 1750-1970.” *The History Teacher*, 1970,
 
 <div id="ref-Shell1994ChildrenBondage" class="csl-entry">
 
-<span class="csl-left-margin">70.
+<span class="csl-left-margin">90.
 </span><span class="csl-right-inline">Shell, Robert C.-H. *Children of
 Bondage: A Social History of the Slave Society at the Cape of Good Hope,
 1652–1838*. Wesleyan University Press, 1994,
@@ -1814,7 +2016,7 @@ Bondage: A Social History of the Slave Society at the Cape of Good Hope,
 
 <div id="ref-ElphickGiliomee1989Shaping" class="csl-entry">
 
-<span class="csl-left-margin">71.
+<span class="csl-left-margin">91.
 </span><span class="csl-right-inline">Elphick, Richard, and Hermann
 Giliomee. *The Shaping of South African Society, 1652–1840*. Wesleyan
 University Press, 1989,
@@ -1822,9 +2024,18 @@ University Press, 1989,
 
 </div>
 
+<div id="ref-Ross1975TheWhite" class="csl-entry">
+
+<span class="csl-left-margin">92.
+</span><span class="csl-right-inline">Ross, Robert. “The ‘White’
+Population of South Africa in the Eighteenth Century.” *Population
+Studies*, 1975, <https://doi.org/10.2307/2173508>.</span>
+
+</div>
+
 <div id="ref-LaCroix2016KhoikhoiPopulation" class="csl-entry">
 
-<span class="csl-left-margin">72.
+<span class="csl-left-margin">93.
 </span><span class="csl-right-inline">Croix, Sumner La. *The Decline of
 the Khoikhoi Population, 1652-1780, a Review and a New Estimate*.
 University of Hawai’i at Manoa, Department of Economics, 2016,
@@ -1834,7 +2045,7 @@ University of Hawai’i at Manoa, Department of Economics, 2016,
 
 <div id="ref-Guelke1976FrontierSettlement" class="csl-entry">
 
-<span class="csl-left-margin">73.
+<span class="csl-left-margin">94.
 </span><span class="csl-right-inline">Guelke, Leonard. “Frontier
 Settlement in Early Dutch South Africa.” *Annals of the Association of
 American Geographers*, 1976,
@@ -1842,9 +2053,20 @@ American Geographers*, 1976,
 
 </div>
 
+<div id="ref-Gulbrandsen1993TheRise" class="csl-entry">
+
+<span class="csl-left-margin">95.
+</span><span class="csl-right-inline">Gulbrandsen, Ørnulf. “The Rise of
+the North-Western Tswana Kingdoms: On the Dynamics of Interaction
+Between Internal Relations and External Forces.” *Africa: Journal of the
+International African Institute*, 1993,
+<https://doi.org/10.2307/1161006>.</span>
+
+</div>
+
 <div id="ref-Beaujard2007EastAfricaMadagascar" class="csl-entry">
 
-<span class="csl-left-margin">74.
+<span class="csl-left-margin">96.
 </span><span class="csl-right-inline">Beaujard, Philippe. “East Africa,
 the Comoros Islands and Madagascar Before the 16th Century, on a
 Neglected Part of the World System.” *Azania: Archaeological Research in
@@ -1855,7 +2077,7 @@ Africa*, vol. 42, 2007, pp. 15-42,
 
 <div id="ref-Campbell1991ImperialMadagascar" class="csl-entry">
 
-<span class="csl-left-margin">75.
+<span class="csl-left-margin">97.
 </span><span class="csl-right-inline">Campbell, Gwyn. “An Industrial
 Experiment in Pre-Colonial Africa: The Case of Imperial Madagascar,
 1825–1861.” *Journal of Southern African Studies*, vol. 17, no. 3, 1991,
@@ -1865,7 +2087,7 @@ pp. 525-59, <https://doi.org/10.1080/03057079108708290>.</span>
 
 <div id="ref-Allen1999SlavesFreedmen" class="csl-entry">
 
-<span class="csl-left-margin">76.
+<span class="csl-left-margin">98.
 </span><span class="csl-right-inline">Allen, Richard B. *Slaves,
 Freedmen, and Indentured Laborers in Colonial Mauritius*. Cambridge
 University Press, 1999,
@@ -1875,7 +2097,7 @@ University Press, 1999,
 
 <div id="ref-AOFAnnuaire1936" class="csl-entry">
 
-<span class="csl-left-margin">77.
+<span class="csl-left-margin">99.
 </span><span class="csl-right-inline">Occidentale Francaise,
 Gouvernement General de l’Afrique. *Annuaire Statistique de l’afrique
 Occidentale Francaise (1933–1936)*. Imprimerie du Gouvernement General,
@@ -1885,7 +2107,7 @@ Dakar, 1937, <https://gallica.bnf.fr>.</span>
 
 <div id="ref-AEFAnnuaire1950" class="csl-entry">
 
-<span class="csl-left-margin">78.
+<span class="csl-left-margin">100.
 </span><span class="csl-right-inline">Equatoriale Francaise,
 Gouvernement General de l’Afrique. *Annuaire Statistique de l’afrique
 Equatoriale Francaise, Volume 1 (1936–1950)*. Haut-Commissariat de
@@ -1895,7 +2117,7 @@ l’AEF, Brazzaville, 1951, <https://gallica.bnf.fr>.</span>
 
 <div id="ref-Cardinall1932GoldCoast" class="csl-entry">
 
-<span class="csl-left-margin">79.
+<span class="csl-left-margin">101.
 </span><span class="csl-right-inline">Cardinall, Allan Wolsey. *The Gold
 Coast, 1931: A Review of Conditions in the Gold Coast in 1931 Based on
 Figures and Facts Collected by the Chief Census Officer*. Government
@@ -1906,7 +2128,7 @@ Printer, Accra, 1932,
 
 <div id="ref-Angola1940Censo" class="csl-entry">
 
-<span class="csl-left-margin">80.
+<span class="csl-left-margin">102.
 </span><span class="csl-right-inline">Estatistica Geral de Angola,
 Reparticao Tecnica de. *II Recenseamento Geral Da Populacao de Angola,
 1940*. Imprensa Nacional, Luanda, 1941, <https://www.ine.gov.ao>.</span>
@@ -1915,7 +2137,7 @@ Reparticao Tecnica de. *II Recenseamento Geral Da Populacao de Angola,
 
 <div id="ref-Mozambique1940Censo" class="csl-entry">
 
-<span class="csl-left-margin">81.
+<span class="csl-left-margin">103.
 </span><span class="csl-right-inline">Estatistica de Mocambique,
 Reparticao Tecnica de. *Censo Da Populacao Em 1940*. Imprensa Nacional
 de Mocambique, Lourenco Marques, 1942, <https://www.ine.gov.mz>.</span>
@@ -1924,7 +2146,7 @@ de Mocambique, Lourenco Marques, 1942, <https://www.ine.gov.mz>.</span>
 
 <div id="ref-CongoBelge1958Enquete" class="csl-entry">
 
-<span class="csl-left-margin">82.
+<span class="csl-left-margin">104.
 </span><span class="csl-right-inline">Gouvernement General du Congo
 Belge, Section Statistique. *Tableaux Generaux de La Demographie
 Congolaise: Enquete Demographique Par Sondage 1955–1957*. Direction de
@@ -1935,7 +2157,7 @@ la Statistique, Leopoldville, 1961,
 
 <div id="ref-Sudan1956Census" class="csl-entry">
 
-<span class="csl-left-margin">83.
+<span class="csl-left-margin">105.
 </span><span class="csl-right-inline">Republic of the Sudan, Department
 of Statistics. *First Population Census of Sudan, 1955/56: Final
 Report*. Department of Statistics, Khartoum, 1961,
@@ -1945,7 +2167,7 @@ Report*. Department of Statistics, Khartoum, 1961,
 
 <div id="ref-EastAfrica1948Census" class="csl-entry">
 
-<span class="csl-left-margin">84.
+<span class="csl-left-margin">106.
 </span><span class="csl-right-inline">Department, East African
 Statistical. *African Population of Kenya Colony and Protectorate,
 Tanganyika Territory and Uganda Protectorate: Geographical and Tribal
@@ -1956,7 +2178,7 @@ Studies (1948 Census)*. East Africa High Commission, Nairobi, 1950,
 
 <div id="ref-Martin1961EastAfrica" class="csl-entry">
 
-<span class="csl-left-margin">85.
+<span class="csl-left-margin">107.
 </span><span class="csl-right-inline">Martin, C. J. “Population Census
 Estimates and Methods in British East Africa.” *Essays on African
 Population*, 1961, pp. 17-30,
@@ -1966,7 +2188,7 @@ Population*, 1961, pp. 17-30,
 
 <div id="ref-CASO1960FederationCensus" class="csl-entry">
 
-<span class="csl-left-margin">86.
+<span class="csl-left-margin">108.
 </span><span class="csl-right-inline">Office, Central African
 Statistical. *Census of Population 1956: Federation of Rhodesia and
 Nyasaland*. Government Printer, Salisbury, 1960,
@@ -1976,7 +2198,7 @@ Nyasaland*. Government Printer, Salisbury, 1960,
 
 <div id="ref-CordellGregory1987AfricanPop" class="csl-entry">
 
-<span class="csl-left-margin">87.
+<span class="csl-left-margin">109.
 </span><span class="csl-right-inline">Cordell, Dennis D., and Joel W.
 Gregory. *African Population and Capitalism: Historical Perspectives*.
 Westview Press, 1987,
@@ -1986,7 +2208,7 @@ Westview Press, 1987,
 
 <div id="ref-Mitchell2007IHS" class="csl-entry">
 
-<span class="csl-left-margin">88.
+<span class="csl-left-margin">110.
 </span><span class="csl-right-inline">Mitchell, Brian R. *International
 Historical Statistics: Africa, Asia and Oceania, 1750–2005*. Palgrave
 Macmillan, 2007, <https://doi.org/10.1057/9780230279872>.</span>
@@ -1995,25 +2217,36 @@ Macmillan, 2007, <https://doi.org/10.1057/9780230279872>.</span>
 
 <div id="ref-Manchuelle1997WillingMigrants" class="csl-entry">
 
-<span class="csl-left-margin">89.
-</span><span class="csl-right-inline">Manchuelle, Francois. “Willing
-Migrants Sonike Labor Diasporas 1948 to 1960.” *Ohio University Press*,
+<span class="csl-left-margin">111.
+</span><span class="csl-right-inline">Manchuelle, Francois. *Willing
+Migrants: Soninke Labor Diasporas, 1848–1960*. Ohio University Press,
 1997, <https://doi.org/10.2307/2651186>.</span>
 
 </div>
 
 <div id="ref-Keese2016WolofSenegal" class="csl-entry">
 
-<span class="csl-left-margin">90.
+<span class="csl-left-margin">112.
 </span><span class="csl-right-inline">Keese, Alexander. “Wolof and
 Wolofisation: Statehood, Colonial Rule, and Identification in Senegal.”
 Brill, 2016, <https://doi.org/10.1163/9789004307353_004>.</span>
 
 </div>
 
+<div id="ref-Vrooman2025TheColonial" class="csl-entry">
+
+<span class="csl-left-margin">113.
+</span><span class="csl-right-inline">Vrooman, Arlinde C E. “The
+Colonial Response to the Development of Disease in Ghana and Côte
+d’ivoire (Ca. 1900-1955): A Comparative Analysis of British and French
+Colonial Health Policies.” *PLoS ONE*, 2025,
+<https://doi.org/10.1371/journal.pone.0329713>.</span>
+
+</div>
+
 <div id="ref-Gouellain1975Douala" class="csl-entry">
 
-<span class="csl-left-margin">91.
+<span class="csl-left-margin">114.
 </span><span class="csl-right-inline">Gouellain, Rene. *Douala: Ville Et
 Histoire*. Institut d’Ethnologie, Musee de l’Homme, 1975,
 <https://books.openedition.org>.</span>
@@ -2022,7 +2255,7 @@ Histoire*. Institut d’Ethnologie, Musee de l’Homme, 1975,
 
 <div id="ref-Coates2017PreliminaryConsiderations" class="csl-entry">
 
-<span class="csl-left-margin">92.
+<span class="csl-left-margin">115.
 </span><span class="csl-right-inline">Coates, Timothy J. “Preliminary
 Considerations on European Forced Labor in Angola, 1880-1930: Individual
 Redemption and the "Effective Occupation" of the Colony.” *Portuguese
@@ -2033,7 +2266,7 @@ Literary and Cultural Studies*, 2017,
 
 <div id="ref-Pankhurst1968EconomicHistory" class="csl-entry">
 
-<span class="csl-left-margin">93.
+<span class="csl-left-margin">116.
 </span><span class="csl-right-inline">Pankhurst, Richard. *Economic
 History of Ethiopia, 1800–1935*. Haile Sellassie I University Press,
 1968, <https://archive.org/details/economichistoryo0000pank>.</span>
@@ -2042,7 +2275,7 @@ History of Ethiopia, 1800–1935*. Haile Sellassie I University Press,
 
 <div id="ref-Omar2001ScrambleHorn" class="csl-entry">
 
-<span class="csl-left-margin">94.
+<span class="csl-left-margin">117.
 </span><span class="csl-right-inline">Omar, Mohamed Osman. *The Scramble
 in the Horn of Africa: History of Somalia (1827–1977)*. Somali
 Publications, Mogadishu, 2001,
@@ -2052,7 +2285,7 @@ Publications, Mogadishu, 2001,
 
 <div id="ref-Fuller2011ItalyColonial" class="csl-entry">
 
-<span class="csl-left-margin">95.
+<span class="csl-left-margin">118.
 </span><span class="csl-right-inline">Fuller, Mia. “Italy’s Colonial
 Futures: Colonial Inertia and Postcolonial Capital in Asmara.”
 *California Italian Studies*, 2011,
@@ -2062,7 +2295,7 @@ Futures: Colonial Inertia and Postcolonial Capital in Asmara.”
 
 <div id="ref-Frederiksen2013SeeingThe" class="csl-entry">
 
-<span class="csl-left-margin">96.
+<span class="csl-left-margin">119.
 </span><span class="csl-right-inline">Frederiksen, Tomas. “Seeing the
 Copperbelt: Science, Mining and Colonial Power in Northern Rhodesia.”
 *Geoforum*, 2013,
@@ -2072,7 +2305,7 @@ Copperbelt: Science, Mining and Colonial Power in Northern Rhodesia.”
 
 <div id="ref-Mudeka2016GenderedExclusion" class="csl-entry">
 
-<span class="csl-left-margin">97.
+<span class="csl-left-margin">120.
 </span><span class="csl-right-inline">Mudeka, Ireen. “Gendered Exclusion
 and Contestation: Malawian Women’s Migration and Work in Colonial
 Harare, Zimbabwe, 1930s to 1963.” *African Economic History*, 2016,
@@ -2082,7 +2315,7 @@ Harare, Zimbabwe, 1930s to 1963.” *African Economic History*, 2016,
 
 <div id="ref-Simkins2011SouthAfrica" class="csl-entry">
 
-<span class="csl-left-margin">98.
+<span class="csl-left-margin">121.
 </span><span class="csl-right-inline">Simkins, Charles. “South African
 Urbanization Dynamics, 1911–2011.” *Development Southern Africa*, vol.
 28, no. 5, 2011, pp. 625-37,
@@ -2090,9 +2323,19 @@ Urbanization Dynamics, 1911–2011.” *Development Southern Africa*, vol.
 
 </div>
 
+<div id="ref-Akinyoade2017CensusTaking" class="csl-entry">
+
+<span class="csl-left-margin">122.
+</span><span class="csl-right-inline">Akinyoade, Akinyinka, et al.
+“Census-Taking in Nigeria: The Good, the Technical, and the Politics of
+Numbers.” *African Population Studies*, 2017,
+<https://doi.org/10.11564/31-1-997>.</span>
+
+</div>
+
 <div id="ref-Murdock1959Africa" class="csl-entry">
 
-<span class="csl-left-margin">99.
+<span class="csl-left-margin">123.
 </span><span class="csl-right-inline">Murdock, George Peter. *Africa:
 Its Peoples and Their Culture History*. McGraw-Hill, 1959,
 <https://archive.org/details/africaitspeoples00murd>.</span>
@@ -2101,7 +2344,7 @@ Its Peoples and Their Culture History*. McGraw-Hill, 1959,
 
 <div id="ref-Pleiades2024Africa" class="csl-entry">
 
-<span class="csl-left-margin">100.
+<span class="csl-left-margin">124.
 </span><span class="csl-right-inline">Bagnall, Roger S., et al.
 “Pleiades: A Gazetteer of Past Places.” Ancient World Mapping Center;
 Institute for the Study of the Ancient World, 2024,
@@ -2109,9 +2352,20 @@ Institute for the Study of the Ancient World, 2024,
 
 </div>
 
+<div id="ref-Alders2026TownlandsThe" class="csl-entry">
+
+<span class="csl-left-margin">125.
+</span><span class="csl-right-inline">Alders, Wolfgang. “Townlands of
+the Swahili Coast: A Framework for Compact, High-Density Tropical
+Urbanism on Eastern Africa’s Indian Ocean Rim.” *Journal of
+Archaeological Research*, 2026,
+<https://doi.org/10.1007/s10814-025-09218-9>.</span>
+
+</div>
+
 <div id="ref-GSS2021GhanaPHC" class="csl-entry">
 
-<span class="csl-left-margin">101.
+<span class="csl-left-margin">126.
 </span><span class="csl-right-inline">Service, Ghana Statistical. *Ghana
 2021 Population and Housing Census: General Report, Volume 3A*. Ghana
 Statistical Service, Accra, 2021, <https://statsghana.gov.gh>.</span>
@@ -2120,7 +2374,7 @@ Statistical Service, Accra, 2021, <https://statsghana.gov.gh>.</span>
 
 <div id="ref-INS2022CoteIvoireRGPH" class="csl-entry">
 
-<span class="csl-left-margin">102.
+<span class="csl-left-margin">127.
 </span><span class="csl-right-inline">Statistique (INS Cote d’Ivoire),
 Institut National de la. *Recensement General de La Population Et de
 l’habitat (RGPH 2021): Resultats Globaux Definitifs*. INS, Abidjan,
@@ -2130,7 +2384,7 @@ l’habitat (RGPH 2021): Resultats Globaux Definitifs*. INS, Abidjan,
 
 <div id="ref-ANSD2024SenegalRGPH5" class="csl-entry">
 
-<span class="csl-left-margin">103.
+<span class="csl-left-margin">128.
 </span><span class="csl-right-inline">Statistique et de la Demographie
 (ANSD), Agence Nationale de la. *5e Recensement General de La Population
 Et de l’habitat (RGPH-5, 2023): Rapport Global*. ANSD, Dakar, 2024,
@@ -2140,7 +2394,7 @@ Et de l’habitat (RGPH-5, 2023): Rapport Global*. ANSD, Dakar, 2024,
 
 <div id="ref-INSD2022BurkinaRGPH5" class="csl-entry">
 
-<span class="csl-left-margin">104.
+<span class="csl-left-margin">129.
 </span><span class="csl-right-inline">Statistique et de la Demographie
 (INSD), Institut National de la. *Cinquieme Recensement General de La
 Population Et de l’habitation Du Burkina Faso (RGPH 2019)*. INSD,
@@ -2150,7 +2404,7 @@ Ouagadougou, 2022, <https://www.insd.bf>.</span>
 
 <div id="ref-INSTAT2023MaliRGPH5" class="csl-entry">
 
-<span class="csl-left-margin">105.
+<span class="csl-left-margin">130.
 </span><span class="csl-right-inline">Statistique (INSTAT Mali),
 Institut National de la. *5e Recensement General de La Population Et de
 l’habitat (RGPH-5, 2022): Resultats Preliminaires*. INSTAT, Bamako,
@@ -2160,7 +2414,7 @@ l’habitat (RGPH-5, 2022): Resultats Preliminaires*. INSTAT, Bamako,
 
 <div id="ref-Mbaye2023FertilityEmployment" class="csl-entry">
 
-<span class="csl-left-margin">106.
+<span class="csl-left-margin">131.
 </span><span class="csl-right-inline">M’baye, Cheick Kader. “Fertility,
 Employment, and the Demographic Dividend in Sub-Saharan African
 Countries with Incipient Demographic Transition: Evidence from Mali.”
@@ -2171,7 +2425,7 @@ Countries with Incipient Demographic Transition: Evidence from Mali.”
 
 <div id="ref-Doumbia2019EthnographyUrban" class="csl-entry">
 
-<span class="csl-left-margin">107.
+<span class="csl-left-margin">132.
 </span><span class="csl-right-inline">Doumbia, Lamine. *An Ethnography
 of Urban Land Holding and Housing in Bamako, Mali*. HAL Open Archive,
 2019, <https://halshs.archives-ouvertes.fr/halshs-02018271>.</span>
@@ -2180,7 +2434,7 @@ of Urban Land Holding and Housing in Bamako, Mali*. HAL Open Archive,
 
 <div id="ref-Souza2014EvidenceFor" class="csl-entry">
 
-<span class="csl-left-margin">108.
+<span class="csl-left-margin">133.
 </span><span class="csl-right-inline">Souza, Dziedzom K. de, et al. “No
 Evidence for Lymphatic Filariasis Transmission in Big Cities Affected by
 Conflict Related Rural-Urban Migration in Sierra Leone and Liberia.”
@@ -2191,7 +2445,7 @@ Conflict Related Rural-Urban Migration in Sierra Leone and Liberia.”
 
 <div id="ref-NBSTanzania2022Census" class="csl-entry">
 
-<span class="csl-left-margin">109.
+<span class="csl-left-margin">134.
 </span><span class="csl-right-inline">Statistics (Tanzania), National
 Bureau of, and Office of Chief Government Statistician (Zanzibar). *2022
 Population and Housing Census: Administrative Units Population
@@ -2201,7 +2455,7 @@ Distribution Report*. NBS, Dodoma, 2022, <https://www.nbs.go.tz>.</span>
 
 <div id="ref-UBOS2024UgandaCensus" class="csl-entry">
 
-<span class="csl-left-margin">110.
+<span class="csl-left-margin">135.
 </span><span class="csl-right-inline">Statistics (UBOS), Uganda Bureau
 of. *National Population and Housing Census 2024: Final Report*. UBOS,
 Kampala, 2024, <https://www.ubos.org>.</span>
@@ -2210,7 +2464,7 @@ Kampala, 2024, <https://www.ubos.org>.</span>
 
 <div id="ref-Golaz2011TheVulnerability" class="csl-entry">
 
-<span class="csl-left-margin">111.
+<span class="csl-left-margin">136.
 </span><span class="csl-right-inline">Golaz, Valérie, and Gideon
 Rutaremwa. “The Vulnerability of Older Adults:what Do Census Data Say?an
 Application to Uganda.” *African Population Studies*, 2011,
@@ -2220,7 +2474,7 @@ Application to Uganda.” *African Population Studies*, 2011,
 
 <div id="ref-Kathare2024TheRole" class="csl-entry">
 
-<span class="csl-left-margin">112.
+<span class="csl-left-margin">137.
 </span><span class="csl-right-inline">Kathare, Alfred, et al. “The Role
 of Rural-Urban Migration on Child Survival in Kenya.” *Journal of
 African Population Studies*, 2024,
@@ -2230,7 +2484,7 @@ African Population Studies*, 2024,
 
 <div id="ref-CSA2010EthiopiaCensus" class="csl-entry">
 
-<span class="csl-left-margin">113.
+<span class="csl-left-margin">138.
 </span><span class="csl-right-inline">Ethiopia, Central Statistical
 Agency of. *The 2007 Population and Housing Census of Ethiopia:
 Statistical Report*. Central Statistical Agency, Addis Ababa, 2010,
@@ -2240,7 +2494,7 @@ Statistical Report*. Central Statistical Agency, Addis Ababa, 2010,
 
 <div id="ref-Alemu2026SpatialDistribution" class="csl-entry">
 
-<span class="csl-left-margin">114.
+<span class="csl-left-margin">139.
 </span><span class="csl-right-inline">Alemu, Melaku Birhanu, et al.
 “Spatial Distribution and Determinants of Fertility Preferences Among
 Female Adolescents and Young Adults in Ethiopia.” *PLOS One*, 2026,
@@ -2250,7 +2504,7 @@ Female Adolescents and Young Adults in Ethiopia.” *PLOS One*, 2026,
 
 <div id="ref-Bank2015EasternAfrica" class="csl-entry">
 
-<span class="csl-left-margin">115.
+<span class="csl-left-margin">140.
 </span><span class="csl-right-inline">World Bank. “Eastern Africa -
 Forced Displacement and Mixed Migration in the Horn of Africa.” *World
 Bank (Other Environmental Study)*, 2015,
@@ -2260,7 +2514,7 @@ Bank (Other Environmental Study)*, 2015,
 
 <div id="ref-INE2016AngolaRGPH" class="csl-entry">
 
-<span class="csl-left-margin">116.
+<span class="csl-left-margin">141.
 </span><span class="csl-right-inline">Estatistica (INE Angola),
 Instituto Nacional de. *Resultados Definitivos Do Recenseamento Geral Da
 Populacao e Habitacao de Angola 2014*. INE, Luanda, 2016,
@@ -2270,7 +2524,7 @@ Populacao e Habitacao de Angola 2014*. INE, Luanda, 2016,
 
 <div id="ref-BUCREP2010CameroonRGPH" class="csl-entry">
 
-<span class="csl-left-margin">117.
+<span class="csl-left-margin">142.
 </span><span class="csl-right-inline">Recensements et des Etudes de
 Population (BUCREP), Bureau Central des. *3e Recensement General de La
 Population Et de l’habitat Du Cameroun (RGPH 2005)*. BUCREP, Yaounde,
@@ -2280,7 +2534,7 @@ Population Et de l’habitat Du Cameroun (RGPH 2005)*. BUCREP, Yaounde,
 
 <div id="ref-Bank2022AngolaThird" class="csl-entry">
 
-<span class="csl-left-margin">118.
+<span class="csl-left-margin">143.
 </span><span class="csl-right-inline">World Bank. “Angola - Third Angola
 Growth and Inclusion Development Policy Loan.” *World Bank (Program
 Document)*, 2022,
@@ -2290,7 +2544,7 @@ Document)*, 2022,
 
 <div id="ref-Bank2021CentralAfrican" class="csl-entry">
 
-<span class="csl-left-margin">119.
+<span class="csl-left-margin">144.
 </span><span class="csl-right-inline">World Bank. “Central African
 Republic - AFRICA WEST - P156721 - Central African Republic REDD+
 Readiness - Audited Financial Statement.” *World Bank (Auditing
@@ -2301,7 +2555,7 @@ Document)*, 2021,
 
 <div id="ref-StatsBotswana2022Census" class="csl-entry">
 
-<span class="csl-left-margin">120.
+<span class="csl-left-margin">145.
 </span><span class="csl-right-inline">Botswana, Statistics. *2022
 Population and Housing Census: Population of Cities, Towns and
 Villages*. Statistics Botswana, Gaborone, 2022,
@@ -2311,7 +2565,7 @@ Villages*. Statistics Botswana, Gaborone, 2022,
 
 <div id="ref-NSA2024NamibiaCensus" class="csl-entry">
 
-<span class="csl-left-margin">121.
+<span class="csl-left-margin">146.
 </span><span class="csl-right-inline">Agency, Namibia Statistics. *2023
 Population and Housing Census: Preliminary Report*. Namibia Statistics
 Agency, Windhoek, 2024, <https://nsa.org.na>.</span>
@@ -2320,7 +2574,7 @@ Agency, Windhoek, 2024, <https://nsa.org.na>.</span>
 
 <div id="ref-Monamo2026EstimationDistrict" class="csl-entry">
 
-<span class="csl-left-margin">122.
+<span class="csl-left-margin">147.
 </span><span class="csl-right-inline">Monamo, Tiro Theodore, and Kannan
 Navaneetham. “Estimation of District-Level Fertility Using
 Age-Structured Census Data and Assessment of Spatial–Socioeconomic
@@ -2331,7 +2585,7 @@ Differentials in Botswana, 2022.” *PLOS One*, 2026,
 
 <div id="ref-ZIMSTAT2023ZimbabweCensus" class="csl-entry">
 
-<span class="csl-left-margin">123.
+<span class="csl-left-margin">148.
 </span><span class="csl-right-inline">(ZIMSTAT), Zimbabwe National
 Statistics Agency. *2022 Population and Housing Census: Preliminary and
 Provincial Reports*. ZIMSTAT, Harare, 2023,
@@ -2341,7 +2595,7 @@ Provincial Reports*. ZIMSTAT, Harare, 2023,
 
 <div id="ref-INEMozambique2019RGPH" class="csl-entry">
 
-<span class="csl-left-margin">124.
+<span class="csl-left-margin">149.
 </span><span class="csl-right-inline">Estatistica (INE Mozambique),
 Instituto Nacional de. *IV Recenseamento Geral Da Populacao e Habitacao
 2017: Resultados Definitivos*. INE, Maputo, 2019,
@@ -2351,7 +2605,7 @@ Instituto Nacional de. *IV Recenseamento Geral Da Populacao e Habitacao
 
 <div id="ref-ZamStats2023ZambiaCensus" class="csl-entry">
 
-<span class="csl-left-margin">125.
+<span class="csl-left-margin">150.
 </span><span class="csl-right-inline">(ZamStats), Zambia Statistics
 Agency. *2022 Census of Population and Housing: Summary Report*.
 ZamStats, Lusaka, 2023, <https://www.zamstats.gov.zm>.</span>
@@ -2360,7 +2614,7 @@ ZamStats, Lusaka, 2023, <https://www.zamstats.gov.zm>.</span>
 
 <div id="ref-NSOMalawi2019Census" class="csl-entry">
 
-<span class="csl-left-margin">126.
+<span class="csl-left-margin">151.
 </span><span class="csl-right-inline">Malawi, National Statistical
 Office of. *2018 Malawi Population and Housing Census: Main Report*.
 National Statistical Office, Zomba, 2019,
@@ -2370,7 +2624,7 @@ National Statistical Office, Zomba, 2019,
 
 <div id="ref-Bank2023SouthernAfrica" class="csl-entry">
 
-<span class="csl-left-margin">127.
+<span class="csl-left-margin">152.
 </span><span class="csl-right-inline">World Bank. “Southern Africa,
 Comoros, Madagascar, Malawi, Sao Tome and Principe, Zambia - SADC
 Regional Statistics Project.” *World Bank (Project Appraisal Document)*,
@@ -2381,7 +2635,7 @@ Regional Statistics Project.” *World Bank (Project Appraisal Document)*,
 
 <div id="ref-INSTAT2020MadagascarRGPH3" class="csl-entry">
 
-<span class="csl-left-margin">128.
+<span class="csl-left-margin">153.
 </span><span class="csl-right-inline">Statistique (INSTAT Madagascar),
 Institut National de la. *Troisieme Recensement General de La Population
 Et de l’habitation (RGPH-3): Resultats Globaux*. INSTAT, Antananarivo,
@@ -2391,7 +2645,7 @@ Et de l’habitation (RGPH-3): Resultats Globaux*. INSTAT, Antananarivo,
 
 <div id="ref-INSEE2023ReunionMayotte" class="csl-entry">
 
-<span class="csl-left-margin">129.
+<span class="csl-left-margin">154.
 </span><span class="csl-right-inline">Statistique et des Etudes
 Economiques (INSEE), Institut National de la. “Populations Legales Des
 Communes de La Reunion Et de Mayotte.” INSEE, Paris, 2023,
@@ -2401,7 +2655,7 @@ Communes de La Reunion Et de Mayotte.” INSEE, Paris, 2023,
 
 <div id="ref-StatsMauritius2023Census2022" class="csl-entry">
 
-<span class="csl-left-margin">130.
+<span class="csl-left-margin">155.
 </span><span class="csl-right-inline">Mauritius, Statistics. *2022
 Housing and Population Census of the Republic of Mauritius*. Ministry of
 Finance, Economic Planning; Development, Port Louis, 2023,
@@ -2411,7 +2665,7 @@ Finance, Economic Planning; Development, Port Louis, 2023,
 
 <div id="ref-Garchitorena2025ChangesChild" class="csl-entry">
 
-<span class="csl-left-margin">131.
+<span class="csl-left-margin">156.
 </span><span class="csl-right-inline">Garchitorena, Andres, et al.
 “Changes in Child Mortality and Population Health Following 10 Years of
 Health Systems Strengthening in Rural Madagascar: A Longitudinal Cohort
@@ -2422,7 +2676,7 @@ Study.” *PLOS Medicine*, 2025,
 
 <div id="ref-Mottelson2023UrbanDensity" class="csl-entry">
 
-<span class="csl-left-margin">132.
+<span class="csl-left-margin">157.
 </span><span class="csl-right-inline">Mottelson, Johan, and Alessandro
 Venerandi. “Urban Density and Socioeconomic Characteristics of Informal
 Settlements: Evidence of Interrelation from Maputo, Mozambique.”
@@ -2433,7 +2687,7 @@ Settlements: Evidence of Interrelation from Maputo, Mozambique.”
 
 <div id="ref-Shannon2018SustainableUrbanization" class="csl-entry">
 
-<span class="csl-left-margin">133.
+<span class="csl-left-margin">158.
 </span><span class="csl-right-inline">Shannon, Murtah, et al.
 “Sustainable Urbanization on Occupied Land? The Politics of
 Infrastructure Development and Resettlement in Beira City, Mozambique.”

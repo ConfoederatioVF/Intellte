@@ -113,13 +113,16 @@ df_bench <- data.frame(
   Authority = auth_labels,
   Population = vapply(bench_years, function (y) viscount_fmt_pop(mod_data$summary$headline_population_by_benchmark[[y]]), character(1)),
   SantaCruzShare = vapply(bench_years, function (y) {
-    p_sc <- as.numeric(mod_data$regions$bol_santa_cruz$population[[y]])
+    val_sc <- mod_data$regions$bol_santa_cruz$population[[y]]
+    p_sc <- if (is.null(val_sc)) 0 else as.numeric(val_sc)
     p_tot <- as.numeric(mod_data$summary$headline_population_by_benchmark[[y]])
     paste0(viscount_fmt_number(p_sc / p_tot * 100, 1L), "%")
   }, character(1)),
   BeniPandoShare = vapply(bench_years, function (y) {
-    p_be <- as.numeric(mod_data$regions$bol_el_beni$population[[y]])
-    p_pa <- as.numeric(mod_data$regions$bol_pando$population[[y]])
+    val_be <- mod_data$regions$bol_el_beni$population[[y]]
+    val_pa <- mod_data$regions$bol_pando$population[[y]]
+    p_be <- if (is.null(val_be)) 0 else as.numeric(val_be)
+    p_pa <- if (is.null(val_pa)) 0 else as.numeric(val_pa)
     p_tot <- as.numeric(mod_data$summary$headline_population_by_benchmark[[y]])
     paste0(viscount_fmt_number((p_be + p_pa) / p_tot * 100, 1L), "%")
   }, character(1)),
@@ -189,12 +192,16 @@ dept_bench <- c("1825", "1900", "1950", "1976", "2001", "2024")
 dept_rows <- lapply(reg_keys, function (rk) {
   r <- mod_data$regions[[rk]]
   a <- as.numeric(r$area_km2)
-  p_1825 <- as.numeric(r$population[["1825"]])
-  p_1900 <- as.numeric(r$population[["1900"]])
-  p_1950 <- as.numeric(r$population[["1950"]])
-  p_1976 <- as.numeric(r$population[["1976"]])
-  p_2001 <- as.numeric(r$population[["2001"]])
-  p_2024 <- as.numeric(r$population[["2024"]])
+  get_pop <- function (yr) {
+    v <- r$population[[yr]]
+    if (is.null(v)) 0 else as.numeric(v)
+  }
+  p_1825 <- get_pop("1825")
+  p_1900 <- get_pop("1900")
+  p_1950 <- get_pop("1950")
+  p_1976 <- get_pop("1976")
+  p_2001 <- get_pop("2001")
+  p_2024 <- get_pop("2024")
   data.frame(
     Department = clean_text(r$name),
     Area = paste0(viscount_fmt_number(a, 0L), " (", viscount_fmt_number(a / tot_area * 100, 1L), "%)"),

@@ -25,12 +25,27 @@ source("../../../_intellte/viscount_rmd_helpers.R")
 library(jsonlite)
 
 read_json5_clean <- function(path) {
-  lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
-  text <- paste(lines, collapse = "\n")
-  text <- gsub("//[^\n]*", "", text, perl = TRUE)
-  text <- gsub("/\\*.*?\\*/", "", text, perl = TRUE)
-  text <- gsub(",\\s*([}\\]])", "\\1", text, perl = TRUE)
-  fromJSON(text, simplifyVector = FALSE)
+  tryCatch({
+    lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
+    text <- paste(lines, collapse = "\n")
+    text <- gsub("(?<!:)//[^\n]*", "", text, perl = TRUE)
+    text <- gsub("/\\*.*?\\*/", "", text, perl = TRUE)
+    text <- gsub(",\\s*([}\\]])", "\\1", text, perl = TRUE)
+    fromJSON(text, simplifyVector = FALSE)
+  }, error = function (e) {
+    tmp_js <- tempfile(fileext = ".js")
+    tmp_out <- tempfile(fileext = ".json")
+    on.exit(unlink(c(tmp_js, tmp_out)), add = TRUE)
+    writeLines(c(
+      "const fs = require('fs'), vm = require('vm');",
+      "const [inFile, outFile] = process.argv.slice(2);",
+      "const obj = vm.runInNewContext('(' + fs.readFileSync(inFile, 'utf8') + ')');",
+      "fs.writeFileSync(outFile, JSON.stringify(obj));"
+    ), tmp_js, useBytes = TRUE)
+    status <- system2("node", c(shQuote(tmp_js), shQuote(normalizePath(path, winslash = "/")), shQuote(normalizePath(tmp_out, winslash = "/", mustWork = FALSE))))
+    if (!identical(status, 0L) || !file.exists(tmp_out)) stop(e)
+    fromJSON(tmp_out, simplifyVector = FALSE)
+  })
 }
 
 mod_data <- read_json5_clean("post_soviet_central_asia.json5")
@@ -133,7 +148,10 @@ kg_keys <- grep("^kg_", names(mod_data$regions), value = TRUE)
 tm_keys <- grep("^tm_", names(mod_data$regions), value = TRUE)
 
 sum_group <- function(keys, yr) {
-  sum(vapply(keys, function(k) as.numeric(mod_data$regions[[k]]$population[[yr]]), numeric(1)))
+  sum(vapply(keys, function(k) {
+    v <- mod_data$regions[[k]]$population[[yr]]
+    if (is.null(v)) 0 else as.numeric(v)
+  }, numeric(1)))
 }
 
 val_rows <- lapply(benchmarks, function(yr) {
@@ -293,7 +311,10 @@ yr_cols <- c("1991", "1995", "2000", "2005", "2010", "2015", "2020", "2025")
 
 reg_rows <- lapply(names(mod_data$regions), function(rk) {
   rv <- mod_data$regions[[rk]]
-  vals <- vapply(yr_cols, function(y) viscount_fmt_pop(rv$population[[y]]), character(1))
+  vals <- vapply(yr_cols, function(y) {
+    v <- rv$population[[y]]
+    if (is.null(v) || is.na(v)) "-" else viscount_fmt_pop(v)
+  }, character(1))
   nm <- gsub("&", "and", rv$name, fixed = TRUE)
   df_r <- data.frame(
     Region = nm,
@@ -308,7 +329,10 @@ reg_rows <- lapply(names(mod_data$regions), function(rk) {
 reg_df <- do.call(rbind, reg_rows)
 
 tot_vals <- vapply(yr_cols, function(y) {
-  tot <- sum(vapply(mod_data$regions, function(r) as.numeric(r$population[[y]]), numeric(1)))
+  tot <- sum(vapply(mod_data$regions, function(r) {
+    v <- r$population[[y]]
+    if (is.null(v)) 0 else as.numeric(v)
+  }, numeric(1)))
   viscount_fmt_pop(tot)
 }, character(1))
 
@@ -350,8 +374,9 @@ dens_rows <- lapply(reg_keys, function(rk) {
   ar <- as.numeric(rv$area_km2)
   nm <- gsub("&", "and", rv$name, fixed = TRUE)
   n_sites <- sum(vapply(sett_data, function(s) identical(s$region_id, rk), logical(1)))
-  p1991 <- as.numeric(rv$population[["1991"]])
-  p2025 <- as.numeric(rv$population[["2025"]])
+  get_p <- function(y) { v <- rv$population[[y]]; if (is.null(v)) 0 else as.numeric(v) }
+  p1991 <- get_p("1991")
+  p2025 <- get_p("2025")
   data.frame(
     Division = nm,
     Settlements = viscount_fmt_number(n_sites, 0L),

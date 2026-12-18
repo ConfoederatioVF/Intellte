@@ -1,16 +1,23 @@
-# CENTAUR-II: Population & Settlement Regional Study (Northern America, Hawai'i & Territories)
+# CENTAUR
 
-`CENTAUR` (`order: 1`, `z_priority: 1`) supersedes legacy `population_Substrata.northern_america` (`Centaur I`) under the Operation Viscount architecture modelled on `POLARIS`.
+Demographic research covering Northern America (U.S. & Canada) for the pre-Columbian Holocene (10000BC-1500AD). Part of [Velkscala](https://github.com/ConfoederatioVF/Velkscala) regional modelling, and ultimately wound up first in the [Stadestér 1.0](https://confoederatio.org/papers/Stadest%C3%A9r%201.0%20-%20A%20Global%20Database%20of%2041000%2B%20Cities%20From%203000BC%20to%20the%20Present.pdf) paper. 
 
-## Scope (-10000 to 2026 AD)
-- **Part 1 (`1.pre_columbian_canada_and_alaska/`)**: 6 modules spanning Northern Cascadia & Alaska, Northern Canada & pre-colonial Greenland, Prairies, Hudson Bay, Saint Lawrence and the Maritimes (`-10000` to `1600 AD`).
-- **Part 2 (`2.united_states_hydrological_units/`)**: 18 Hydrological Units ordered strictly by Kelly et al. (2025, *PNAS* `PMC11831114`) radiocarbon peak timing (`01.upper_colorado` through `18.northwest`, `-10000` to `1600 AD`).
-- **Part 3 (`3.hawaii_and_american_polynesia/`)**: Pre-Annexation Hawai'i and American Polynesia (`800` to `1898 AD` settlement kriging; `-10000` to `1898 AD` domain).
-- **Part 4 (`4.colonial_america_and_canada/`)**: 4 modules (`colonial_america_to_1754`, `colonial_america_to_1783`, `colonial_canada_to_1763`, `colonial_canada_to_1867`).
-- **Part 5 (`5.modern_canada_and_united_states/`)**: `canada_post_confederation` (`1867` to `2026 AD`, incl. Greenland & Saint-Pierre-et-Miquelon; `5.871` settlements) and `united_states_post_independence` (`1783` to `2026 AD`, incl. Bermuda & 1898+ Hawai'i/American Samoa; `36.901` settlements), uniting `51.600` catalogued settlements across all `31` modules.
+Estimates relied on McEvedy & Jones, Nevle and Bird, Driver and Massey, Milner and Chaplin, Dye, and Swanson. 
 
-## Key Entrypoints
-- `centaur_gazetteers.json5`: Master manifest of all 31 `<stem>_settlements.json` files routed into `ViscountGazetteerLoader`.
-- `centaur_areal_masks.json5`: Master spatial calibration manifest consumed by `ViscountSubstrataPipeline` and `ViscountSubstrataMosaic`.
-- `_shared/sites_northern_america/` and `_shared/sites_hawaii_polynesia/`: Non-stationary Matérn ($\nu = 3/2$) kriging extractors, runners and 128-year rural suitability GeoPNGs.
-- `studies_on_population.Rmd`: Root academic synthesis compiled via `rmarkdown::render` + `xelatex`.
+<details open>
+<summary>Excerpt from Stadestér 1.0:</summary>
+<br>
+
+> We thus commissioned a new internal model, **Project Centaur**, whose sole job it was to fix the rather sorry state that Northern American population distributions had found itself in as a result of botched outlier removal and KK10/LUH2’s various methodological shortcomings for the region. Like all internal models, it and its corresponding input data is available as part of Stadestér open-source code package.
+> 
+> Our main sources of region-specific estimates for this work came from McEvedy and Jones for regional trends and presumed heavy agricultural zones, Nevle and Bird for our agricultural and irrigation data, Williams, Driver and Massey, Milner and Chaplin, Dye, Swanson (who were both used for estimations of the Hawaiian Islands), and Nelson for macro-regional population trends [166][167][168][169][170][171].
+> 
+> These areal maps were then scaled over the rural substrata series previously mentioned over data-specific time domains: roughly from 10000BC-1600AD on the North American continent, and from 1100AD-1896AD on the Hawaiian Islands. We do not pretend this model is perfect: for instance, much more detailed tribal estimates are available from the likes of Krzywicki and Jones [172][173], as well as possible nation-by-nation spatiotemporal kriging of p3k14c [174]. But that is principally a matter of regional demographics, not urban demographics, and so we have thus declined its inclusion in this dataset¹⁶.
+
+</details>
+
+## File Structure.
+
+- `rasters_regions/` - Individual areal masks for dasymetric scaling.
+- `raw_images/` - Research images.
+- `population_Substrata_northern_america.js` - Main config and application file, used in [Collation](https://github.com/ConfoederatioVF/Collation).

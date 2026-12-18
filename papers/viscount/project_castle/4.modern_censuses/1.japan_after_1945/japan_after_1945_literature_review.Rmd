@@ -26,7 +26,7 @@ library(jsonlite)
 
 read_json5_clean <- function(file_path) {
   raw <- readLines(file_path, warn = FALSE, encoding = "UTF-8")
-  clean <- gsub("//.*$", "", raw, perl = TRUE)
+  clean <- gsub("(?<!:)//.*$", "", raw, perl = TRUE)
   text <- paste(clean, collapse = "\n")
   text <- gsub(",\\s*([}\\]])", "\\1", text, perl = TRUE)
   jsonlite::fromJSON(text, simplifyVector = FALSE)
@@ -182,7 +182,10 @@ shikoku_keys <- c("jp_tokushima", "jp_kagawa", "jp_ehime", "jp_kochi")
 kyushu_keys <- c("jp_fukuoka", "jp_saga", "jp_nagasaki", "jp_kumamoto", "jp_oita", "jp_miyazaki", "jp_kagoshima", "jp_okinawa")
 
 sum_grp <- function(keys, yr) {
-  sum(vapply(keys, function(k) as.numeric(mod_data$regions[[k]]$population[[yr]]), numeric(1)))
+  sum(vapply(keys, function(k) {
+    val <- mod_data$regions[[k]]$population[[yr]]
+    if (is.null(val)) 0 else as.numeric(val)
+  }, numeric(1)))
 }
 
 val_rows <- lapply(benchmarks, function(yr) {
@@ -299,7 +302,10 @@ Table \ref{tab:regions-japan} presents the longitudinal demographic trajectory a
 yr_cols <- c("1945", "1950", "1960", "1970", "1980", "1990", "2010", "2026")
 reg_rows <- lapply(sort(names(mod_data$regions)), function(rk) {
   rv <- mod_data$regions[[rk]]
-  vals <- vapply(yr_cols, function(y) viscount_fmt_pop(rv$population[[y]]), character(1))
+  vals <- vapply(yr_cols, function(y) {
+    val <- rv$population[[y]]
+    if (is.null(val) || is.na(val)) "-" else viscount_fmt_pop(val)
+  }, character(1))
   nm <- sub("^[0-9]+\\.\\s*", "", rv$name)
   df_r <- data.frame(
     Prefecture = nm,
@@ -314,7 +320,10 @@ reg_rows <- lapply(sort(names(mod_data$regions)), function(rk) {
 reg_df <- do.call(rbind, reg_rows)
 
 tot_vals <- vapply(yr_cols, function(y) {
-  tot <- sum(vapply(mod_data$regions, function(r) as.numeric(r$population[[y]]), numeric(1)))
+  tot <- sum(vapply(mod_data$regions, function(r) {
+    val <- r$population[[y]]
+    if (is.null(val)) 0 else as.numeric(val)
+  }, numeric(1)))
   viscount_fmt_pop(tot)
 }, character(1))
 

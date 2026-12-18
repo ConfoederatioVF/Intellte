@@ -1,6 +1,6 @@
 ---
-title: "Studies on Population across Central Asia and Afghanistan (Project SARAY)"
-subtitle: "Holocene Archaeological Substrata, Non-Stationary Matérn Kriging, Oasis Cadastres and Modern Statistical Censuses"
+title: "Studies on Population"
+subtitle: "Central Asia and Afghanistan from 10000BC to 2026AD"
 date: "21 November 2026"
 authors_line: "Aust Kätzchen"
 emails:
@@ -11,7 +11,7 @@ csl: ../_intellte/crd-mla-numeric.csl
 link-citations: true
 
 hero_figure: "figures/fig1_saray_macro_zones.png"
-hero_caption: "Four-panel Albers Equal-Area domain mosaic displaying Holocene environmental zones, ancient oasis states and steppe confederations, Imperial Russian oblasts alongside contemporary administrative divisions across Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan and Tajikistan at 5-arcminute resolution."
+hero_caption: "Four-panel Albers Equal-Area domain mosaic displaying Holocene environmental zones, ancient oasis states and steppe confederations, Imperial Russian oblasts and contemporary administrative divisions across Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan and Tajikistan at 5-arcminute resolution."
 hero_label: "fig:hero-saray"
 
 output:
@@ -32,7 +32,18 @@ read_json5_clean <- function (arg0_path) {
   clean_lines <- sub("//.*$", "", lines)
   txt <- paste(clean_lines, collapse = "\n")
   txt <- gsub(",\\s*([}\\]])", "\\1", txt)
-  fromJSON(txt, simplifyVector = TRUE)
+  parsed <- tryCatch(fromJSON(txt, simplifyVector = TRUE), error = function (e) NULL)
+  if (!is.null(parsed)) return(parsed)
+  tf <- tempfile(fileext = ".json")
+  on.exit(unlink(tf), add = TRUE)
+  js_cmd <- paste0(
+    "const fs=require('fs'),vm=require('vm');",
+    "const raw=fs.readFileSync(process.argv[1],'utf8');",
+    "const obj=vm.runInNewContext('('+raw+')');",
+    "fs.writeFileSync(process.argv[2],JSON.stringify(obj));"
+  )
+  system2("node", args = c("-e", shQuote(js_cmd), shQuote(arg0_path), shQuote(tf)))
+  fromJSON(tf, simplifyVector = TRUE)
 }
 
 fmt_yr_lbl <- function (arg0_y) {
@@ -41,18 +52,33 @@ fmt_yr_lbl <- function (arg0_y) {
   paste0(yi, "AD")
 }
 
+interp_region_at <- function (arg0_pop, arg1_years) {
+  if (is.null(arg0_pop) || length(arg0_pop) == 0L) return(rep(0, length(arg1_years)))
+  obs_y <- suppressWarnings(as.numeric(names(arg0_pop)))
+  obs_v <- suppressWarnings(as.numeric(unlist(arg0_pop)))
+  ok <- !is.na(obs_y) & !is.na(obs_v)
+  if (!any(ok)) return(rep(0, length(arg1_years)))
+  obs_y <- obs_y[ok]
+  obs_v <- obs_v[ok]
+  ord <- order(obs_y)
+  obs_y <- obs_y[ord]
+  obs_v <- obs_v[ord]
+  if (length(obs_y) == 1L) return(rep(obs_v[1L], length(arg1_years)))
+  approx(x = obs_y, y = obs_v, xout = arg1_years, rule = 2)$y
+}
+
 mod_specs <- list(
-  list("1.ancient_and_classical/1.prehistoric_central_asian_steppe_and_oases", "prehistoric_central_asian_steppe_and_oases", "Prehistoric Central Asian Steppe and Oases"),
-  list("1.ancient_and_classical/2.scythian_saka_and_classical_oasis_states", "scythian_saka_and_classical_oasis_states", "Scythian, Saka and Classical Oasis States"),
-  list("2.mediaeval_and_khanates/1.turkic_migrations_and_islamisation_turan", "turkic_migrations_and_islamisation_turan", "Turkic Migrations and Islamisation of Turan"),
-  list("2.mediaeval_and_khanates/2.mongol_conquest_and_timurid_central_asia", "mongol_conquest_and_timurid_central_asia", "Mongol Conquest and Timurid Central Asia"),
-  list("2.mediaeval_and_khanates/3.uzbek_khanates_and_kazakh_hordes", "uzbek_khanates_and_kazakh_hordes", "Uzbek Khanates and Kazakh Hordes"),
-  list("3.imperial_and_soviet/1.imperial_russian_turkestan_and_steppe", "imperial_russian_turkestan_and_steppe", "Russian Conquest, Imperial Turkestan and the Steppe"),
-  list("3.imperial_and_soviet/2.civil_war_basmachi_and_early_soviet", "civil_war_basmachi_and_early_soviet", "Russian Civil War, Basmachi and Early Soviet Transformation"),
+  list("1.ancient/1.prehistoric_central_asian_steppe_and_oases", "prehistoric_central_asian_steppe_and_oases", "Prehistoric Central Asian Steppe and Oases"),
+  list("1.ancient/2.scythian_saka_and_classical_oasis_states", "scythian_saka_and_classical_oasis_states", "Scythian, Saka and Classical Oasis States"),
+  list("2.mediaeval/1.turkic_migrations_and_islamisation_turan", "turkic_migrations_and_islamisation_turan", "Turkic Migrations and Islamisation of Turan"),
+  list("2.mediaeval/2.mongol_conquest_and_timurid_central_asia", "mongol_conquest_and_timurid_central_asia", "Mongol Conquest and Timurid Central Asia"),
+  list("2.mediaeval/3.uzbek_khanates_and_kazakh_hordes", "uzbek_khanates_and_kazakh_hordes", "Uzbek Khanates and Kazakh Hordes"),
+  list("3.imperial_and_soviet/1.imperial_russian_turkestan_and_steppe", "imperial_russian_turkestan_and_steppe", "Imperial Russian Turkestan and the Steppe"),
+  list("3.imperial_and_soviet/2.civil_war_basmachi_and_early_soviet", "civil_war_basmachi_and_early_soviet", "Civil War, Basmachi and Early Soviet"),
   list("3.imperial_and_soviet/3.post_war_soviet_central_asian_republics", "post_war_soviet_central_asian_republics", "Post-War Soviet Central Asian Republics"),
   list("4.modern_censuses/1.post_soviet_central_asia", "post_soviet_central_asia", "Post-Soviet Central Asia"),
-  list("1.ancient_and_classical/3.ancient_afghanistan_bactria", "ancient_afghanistan_bactria", "Ancient Afghanistan, Bactria and Arachosia"),
-  list("2.mediaeval_and_khanates/4.mediaeval_afghanistan_khorasan", "mediaeval_afghanistan_khorasan", "Mediaeval Afghanistan and Eastern Khorasan"),
+  list("1.ancient/3.ancient_afghanistan_bactria", "ancient_afghanistan_bactria", "Ancient Afghanistan, Bactria and Arachosia"),
+  list("2.mediaeval/4.mediaeval_afghanistan_khorasan", "mediaeval_afghanistan_khorasan", "Mediaeval Afghanistan and Eastern Khorasan"),
   list("3.imperial_and_soviet/4.durrani_barakzai_afghanistan", "durrani_barakzai_afghanistan", "Durrani and Barakzai Afghanistan until 1919"),
   list("4.modern_censuses/2.modern_afghanistan", "modern_afghanistan", "Modern Afghanistan (1919 to 2026)")
 )
@@ -62,22 +88,17 @@ mod_summaries <- lapply(mod_specs, function (sp) {
   sett_p <- file.path(sp[[1]], paste0(sp[[2]], "_settlements.json"))
   meta <- read_json5_clean(json5_p)
   sett <- fromJSON(sett_p, simplifyVector = FALSE)
-  d0 <- meta$domain[1]
-  d1 <- meta$domain[2]
+  d0 <- as.integer(meta$domain[1])
+  d1 <- as.integer(meta$domain[2])
   regs <- meta$regions
-  all_yrs <- unique(unlist(lapply(regs, function (r) names(r$population))))
-  totals <- setNames(numeric(length(all_yrs)), all_yrs)
-  for (yr in all_yrs) {
-    totals[[yr]] <- sum(vapply(regs, function (r) {
-      val <- r$population[[yr]]
-      if (is.null(val)) 0 else as.numeric(val)
-    }, numeric(1)))
-  }
-  yrs_sorted <- sort(as.integer(names(totals)))
-  p0 <- totals[[as.character(yrs_sorted[1])]]
-  p1 <- totals[[as.character(yrs_sorted[length(yrs_sorted)])]]
-  peak_val <- max(totals)
-  peak_yr <- names(totals)[which.max(totals)]
+  all_yrs <- sort(unique(c(d0, d1, unlist(lapply(regs, function (r) as.integer(names(r$population)))))))
+  mat <- vapply(regs, function (r) interp_region_at(r$population, all_yrs), numeric(length(all_yrs)))
+  if (is.null(dim(mat))) mat <- matrix(mat, nrow = length(all_yrs))
+  totals <- rowSums(mat)
+  names(totals) <- as.character(all_yrs)
+  p0 <- totals[[as.character(d0)]]
+  p1 <- totals[[as.character(d1)]]
+  peak_idx <- which.max(totals)
   list(
     label = sp[[3]],
     stem = sp[[2]],
@@ -87,8 +108,8 @@ mod_summaries <- lapply(mod_specs, function (sp) {
     n_sett = length(sett),
     p0 = p0,
     p1 = p1,
-    p_peak = peak_val,
-    peak_yr = peak_yr,
+    p_peak = totals[[peak_idx]],
+    peak_yr = names(totals)[peak_idx],
     totals = totals
   )
 })
@@ -99,85 +120,75 @@ kriging_meta <- if (file.exists(kriging_diag_p)) fromJSON(kriging_diag_p, simpli
 
 # Abstract
 
-Operation Viscount Project SARAY reconstructs the long-run demographic, settlement and spatial history of Central Asia across 3.890.946 km² from 10000BC to 2026AD, uniting nine constituent chapters across ancient, classical, mediaeval, imperial and modern eras. Enclosing the contiguous territories of Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan and Tajikistan, SARAY establishes a unified non-stationary Matérn geostatistical architecture with smoothness parameter $\nu = 3/2$ across 65.332 active 5-arcminute terrestrial cells. This spatial substratum integrates 37.060 archaeological site records from thirteen international and national repositories across 442 domestic and 281 frontier HydroBASINS Level 6 catchments, achieving regularised variogram parameters of $\tau_1 = 1,6742$ and a residual determination coefficient of $R^2 = 0,999$. Across the Holocene, aggregate population expanded from 40k in 10000BC to 1,45M by 1000BC, rose to 3,75M during the Classical Kushan and Kangju apex (200AD), and attained a mediaeval zenith of 6,95M under the Khwarazmshah Empire in 1219AD. The catastrophic 1219-1260AD Mongol invasion shock depressed numbers by forty-four per cent to 3,90M, initiating a slow agrarian and pastoralist recovery through Timurid reconstruction (5,40M in 1500AD) and early modern Uzbek khanates (9,15M in 1865AD). Imperial Russian administration established the first scientific baseline of 11,19M in the 1897 census. Twentieth-century dislocations, including the severe 1931-1933 Kazakh famine trough (12,85M), preceded rapid post-war Soviet demographic expansion to 50,94M at the 1991 dissolution of the Soviet Union. Contemporary national growth propelled combined population to 82,67M in 2025 across 13.703 harmonised settlement records without jurisdictional boundary tears or urban step discontinuities.
+SARAY reconstructs the long-run demographic, settlement and territorial history of Central Asia and Afghanistan from 10000BC to 2026AD, uniting 13 regional modules across prehistoric, classical, mediaeval, imperial and modern periods. Across the core five-republic Central Asian domain of Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan and Tajikistan (3.890.946 km²; 65.332 active 5-arcminute terrestrial cells; 159 sub-regions; 17.363 settlement records), together with four contiguous Afghan modules (49 sub-regions; 4.149 settlement records), the manifest links 208 analytical units and 21.512 settlement records. Underlying rural potential rests on a non-stationary Matérn geostatistical surface with smoothness parameter $\nu = 3/2$ calibrated over 75.170 valid 5-arcminute terrestrial cells and 797 domestic HydroBASINS Level 6 catchments, of which 741 contain active archaeological loci (0,9297 coverage). Drawing 27.802 weighted unique domestic site loci exclusively from national monument registries, excavation atlases, radiocarbon archives and epigraphic gazetteers, residual kriging attains regularised range parameters $\tau_1 = 1,3492$ and $\tau_2 = 2,9008$, with horizon variogram fits between $R^2 = 0,9803$ and $R^2 = 0,9995$. Within the five Central Asian republics, aggregate population grew from 40k in 10000BC to 340k in 4000BC and 1,45M by 1000BC, rose to 3,75M during the Classical Kushan and Kangju apex (200AD), and reached a mediaeval zenith of 6,95M under the Khwarazmshah Empire in 1219AD. The Mongol invasion shock depressed numbers by 44% to 3,90M by 1250AD, before agrarian reconstruction under the Timurids (5,40M in 1500AD) and early modern Uzbek khanates and Kazakh Zhuzes (9,15M in 1865AD). Russian imperial administration established the first comprehensive census benchmark of 11,19M in 1897. Twentieth-century upheavals, including the 1931-1933 Kazakh famine trough (12,85M), preceded post-war Soviet expansion to 49,38M in 1989 and 50,95M at the 1991 dissolution, rising to 82,67M across the five republics in 2025 alongside 31,08M in Afghanistan as of 2020.
 
 # Background
 
-Historical demographic reconstructions for Central Asia confront three structural obstacles: the acute ecological contrast between hyper-arid desert depressions, snow-fed piedmont oasis belts and vast northern steppe expanses; the recurrent political restructuring between nomadic confederations, sedentary oasis khanates and imperial administrative regimes; and deep divisions in historical documentation between archaeological field surveys, dynastic Islamic chronicles, tsarist fiscal returns and modern Soviet censuses [@Croix2021Roundtable; @Didovets2026Towards].
+Historical demographic reconstructions for Central Asia and the northern Afghan plateau confront three structural difficulties: sharp ecological contrast between hyper-arid desert basins, snow-fed piedmont oases and northern steppe pastures; recurrent political reorganisation across nomadic confederations, oasis khanates and imperial administrations; and deep fragmentation across archaeological surveys, Persian and Arabic chronicles, tsarist fiscal returns and Soviet or post-Soviet censuses [@Croix2021Roundtable; @Didovets2026Towards; @Franklin2023Archaeolog].
 
-Over past decades, global historical demographic syntheses have relied on broad continental tabulations compiled by Colin McEvedy and Richard Jones [@McEvedyJones1978] and Angus Maddison [@Maddison2001]. These classic compendia assigned uniform growth multipliers to modern republican borders or aggregated Russian Turkestan and the Steppe Krai into undifferentiated regional blocks. In the History Database of the Global Environment (HYDE 3.1 and HYDE 3.2), Kees Klein Goldewijk and colleagues made major progress by downscaling historical totals to a 5-arcminute grid from 10000BC to the present [@KleinGoldewijk2017]. HYDE combined urban point allocations with rural suitability weighting derived from river corridors, soil capability, terrain slope and climate envelopes.
+Earlier global compendia compiled by Colin McEvedy and Richard Jones [@McEvedyJones1978] and Angus Maddison [@Maddison2001] grouped Russian Turkestan and the Steppe Krai into broad continental aggregates or projected modern republican borders backwards with uniform growth rates. In the History Database of the Global Environment (HYDE 3.2), Kees Klein Goldewijk and colleagues advanced spatial disaggregation onto a 5-arcminute grid from 10000BC to the present by combining urban point allocations with biophysical suitability surfaces [@KleinGoldewijk2017]. Across arid Inner Asia, however, top-down allocation from modern administrative totals and modern land-cover proxies distorts historical settlement geography because habitation followed hydraulic and pastoral constraints that shifted markedly over time.
 
-Yet across Central Asia, human habitation followed environmental and political dynamics that top-down global downscaling cannot resolve from modern administrative units alone:
+First, physical geography across Central Asia is governed by closed endorheic drainage fed by snowpack and glaciers in the Tian Shan, Pamir, Kopet Dag, Hindu Kush and Altai ranges. The Amu Darya, Syr Darya, Zarafshan, Murghab, Tedzhen, Chuy, Ili and Helmand rivers terminate in inland sinks rather than open ocean, confining intensive sedentary cultivation to narrow alluvial fans and deltaic oasis ribbons while surrounding plains sustained mobile pastoralist herding [@Didovets2026Towards; @Mussataev2024Water; @Miller2026Cultivatin; @Razdykov2019Appearance]. Any isotropic downscaling model or uniform suitability surface misplaces rural inhabitants into barren sands across the Karakum and Kyzylkum deserts or ignores abandoned palaeo-channels.
 
-First, the physical geography of Central Asia is defined by closed endorheic drainage systems dependent on glacial meltwater from the Tian Shan, Pamir, Kopet Dag and Altai mountain cordilleras. The primary lifelines of sedentary civilization-the Amu Darya (Oxus), Syr Darya (Jaxartes), Zarafshan, Murghab, Tedzhen, Chuy and Ili rivers-terminate in inland sinks such as the Aral Sea, Lake Balkhash and the Karakum and Kyzylkum deserts [@Didovets2026Towards; @Mussataev2024Water]. Intensive sedentary agriculture was restricted to narrow linear oasis ribbons supported by complex irrigation networks, while the vast semi-arid steppe and semi-desert supported mobile pastoralist economies governed by seasonal transhumance [@Miller2026Cultivatin; @Razdykov2019Appearance]. Top-down allocation algorithms that apply isotropic distance decay or uniform agricultural suitability across modern provincial units misallocate populations into hyper-arid wastelands or distort oasis-steppe demographic ratios.
+Second, historical evidence is partitioned across separate scholarly traditions and languages. Prehistoric and classical occupation relies on excavations, radiocarbon chronologies, ancient DNA corpora and remote sensing of fortified enclosures and canal networks [@Gill2025Ancient; @Zhou2026Silkworm; @MirMakhamad2026Seeds; @Allentoft2024Population; @Mallick2024Allen; @BETTS2016Akchakhan; @Francfort2020Quelques]. Mediaeval urban and agrarian history draws on Arabic and Persian geographers including Ibn Hawqal, al-Muqaddasi, al-Biruni and Yaqut al-Hamawi, alongside early Islamic administrative documents and city histories [@Ilxomovna2026Reconstruc; @Sharipbayeva2026Geopolitic; @Bosworth2007Historic; @Garosi2025Frontier]. Early modern demography derives from waqf endowment deeds, court chronicles of Bukhara, Khiva, Kokand and Durrani Kabul, and Kazakh genealogical traditions of the Senior, Middle and Junior Zhuzes [@Wang2026Russian; @Karassayev2025History; @Toraigyrov2026Topical; @Gafurova2026Waqf; @Barfield2012Centraliza]. From 1865 onward, Russian imperial statistical surveys, the 1897 All-Russian Census and the Soviet censuses of 1926, 1937, 1939, 1959, 1970, 1979 and 1989 provide direct enumerations, though disrupted by wartime requisitions, civil war, the 1931-1933 famine and forced deportations [@Morrison2024Russian; @Morrison2014Peasant; @Buttino1990Economic; @Zhanymkhan2025Ethnodemog; @Lovett2022Fate].
 
-Second, the evidentiary record is divided among distinct linguistic, institutional and scholarly traditions. Prehistoric and classical settlement patterns must be recovered through archaeological excavations, radiocarbon databases, and remote sensing of ancient canals and fortified enclosures [@Gill2025Ancient; @Zhou2026Silkworm; @MirMakhamad2026Seeds; @BETTS2016Akchakhan; @Francfort2020Quelques]. Mediaeval demographic history rests on Arabic and Persian geographers (such as Ibn Hawqal, al-Muqaddasi, al-Biruni and Yaqut al-Hamawi) who recorded tax revenues, caravan stages and city walls [@Ilxomovna2026Reconstruc; @Sharipbayeva2026Geopolitic]. Early modern numbers are recorded in waqf endowments, court chronicles of the Khanates of Bukhara, Khiva and Kokand, and genealogical registers of the Kazakh Senior, Middle and Junior Zhuzes [@Wang2026Russian; @Karassayev2025History; @Toraigyrov2026Topical]. Imperial Russian administration introduced military statistical descriptions and the landmark 1897 All-Russian Census, while Soviet rule established comprehensive all-Union censuses (1926, 1937, 1939, 1959, 1970, 1979 and 1989AD) alongside vital registers complicated by catastrophic famine excess mortality and forced deportations [@Morrison2024Russian; @Zhanymkhan2025Ethnodemog; @Lovett2022Fate].
-
-Third, modern statistical transitions require harmonising divergent post-Soviet national census systems across Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan and Tajikistan. Following the dissolution of the Soviet Union in 1991, the five republics experienced divergent demographic trajectories shaped by large-scale Slavic and German emigration from Kazakhstan, civil war in Tajikistan (1992-1997), distinct fertility dynamics in Uzbekistan, and contentious census reporting in Turkmenistan [@Anon2026Interethni; @Mukhamejan2026Long; @Nikolaeva2024Changes; @Yormirzoev2025Economy].
-
-Project SARAY resolves these structural obstacles through bottom-up catchment-level geostatistical modelling and exhaustive settlement gazetteers across all nine constituent chapters, establishing an unbroken historical population record from 10000BC to 2026AD.
+Third, post-1991 statistical series require harmonising divergent national census schedules across Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan, Tajikistan and Afghanistan. Independence brought Slavic and German emigration from Kazakhstan, civil war in Tajikistan (1992-1997), sustained natural increase in Uzbekistan, sparse official census releases in Turkmenistan and conflict-driven displacement in Afghanistan [@Anon2026Interethni; @Mukhamejan2026Long; @Nikolaeva2024Changes; @Yormirzoev2025Economy; @Clifford2010Civil; @Wafayezada2025Demographi]. SARAY addresses these challenges by anchoring rural spatial surfaces in catchment-level non-stationary Matérn kriging and pairing them with sub-regional population ledgers and settlement gazetteers across all 13 modules from 10000BC to 2026AD.
 
 # Methodology
 
-## Regional Partitioning and Chronological Architecture
+## Regional Partitioning and Chronological Structure
 
-Project SARAY establishes a hierarchical spatial and chronological partition designed to preserve sub-regional accounting integrity across shifting nomadic confederations, Islamic emirates, tsarist oblasts and modern post-Soviet administrative divisions. The spatial domain encompasses 3.890.946 km² of terrestrial Central Asia, divided into four chronological sections and nine modular chapters:
+SARAY establishes a hierarchical spatial and chronological partition that preserves sub-regional accounting across nomadic confederations, Islamic emirates, tsarist oblasts and modern national administrations. The core five-republic Central Asian domain spans 3.890.946 km² across nine chronological modules grouped into four periods, paired with four contiguous Afghan modules covering Bactria, Khorasan, Durrani-Barakzai statehood and modern provincial censuses (Table \ref{tab:all-modules}).
 
-1. **Section 1: Ancient and Classical Eras (2 modules, 10000BC to 500AD)**:
-   - *Prehistoric Central Asian Steppe and Oases (10000BC to 1000BC, 8 sub-regions)*: Documenting post-glacial hunter-gatherer bands, Kelteminar forager cultures, Sarazm proto-urban metalworking, Namazga agricultural oases, Botai early horse domestication, Sintashta chariot complexes, and the Bactria-Margiana Archaeological Complex (BMAC) across southern piedmonts and northern steppe river valleys [@Gill2025Ancient; @Zhou2026Silkworm; @MirMakhamad2026Seeds; @Miller2026Cultivatin; @Grigoriev2025Indo; @Zhao2026Tracing].
-   - *Scythian, Saka and Classical Oasis States (1000BC to 500AD, 9 sub-regions)*: Covering Saka and Massagetae nomadic confederations, Achaemenid imperial satrapies, Greco-Bactrian cities (Ai-Khanoum), Parthian Nisa, the Kushan Empire, Kangju along the middle Syr Darya, early Wusun in Semirechye, and classical Chorasmian fortresses (expanding from 1,45M to 3,75M) [@Armaroli2026Tracing; @MirMakhamad2024Agricultur; @Morris2021Economic; @Morris2023Economic; @BETTS2016Akchakhan; @Francfort2020Quelques].
-2. **Section 2: Mediaeval Transformations and Khanates (3 modules, 500AD to 1865AD)**:
-   - *Turkic Migrations and Islamisation of Turan (500AD to 1219AD, 9 sub-regions)*: Following the First and Western Turkic Khaganates, Sogdian mercantile networks, the 751AD Battle of Talas, the Samanid Golden Age in Bukhara and Samarkand, Karakhanid urbanization in the Chuy valley, Seljuk imperial expansion, and the Khwarazmshah Empire, attaining the mediaeval demographic peak of 6,95M on the eve of the Mongol invasion [@Ilxomovna2026Reconstruc; @Sharipbayeva2026Geopolitic; @kyzy2025Religious; @Knar2024Turkic; @Pardaev2019Design; @Gunduz2026Journey; @MirMakhamad2023Testing].
-   - *Mongol Conquest and Timurid Central Asia (1219AD to 1500AD, 8 sub-regions)*: Documenting the catastrophic destruction of Khwarazmian cities by Genghis Khan's armies (1219-1221AD), the division into the Chagatai Ulus and Golden Horde (Jochid Ulus), the forty-four per cent demographic trough to 3,90M in 1260AD, subsequent agrarian reconstruction under Timur (Tamerlane) and the Timurid Renaissance centered on Samarkand and Herat, recovering to 5,40M by 1500AD [@Amlashi2025Consequenc; @Akhmetkul2025History; @Stephen2012Deep; @Balabanlilar2007Lords; @Laruelle2021Central; @Zali2022Necessity].
-   - *Uzbek Khanates and Kazakh Hordes (1500AD to 1865AD, 8 sub-regions)*: Tracing the Shaybanid Uzbek migration into Transoxiana, the consolidation of the Khanates of Bukhara, Khiva and Kokand, the formation of the Kazakh Khanate and its three Zhuzes (Senior, Middle and Junior), eighteenth-century Dzungar invasions (*Aqtaban Shubyryndy*), oasis irrigation works and gradual demographic growth from 5,40M to 9,15M on the eve of Russian expansion [@Wang2026Russian; @Toraigyrov2026Topical; @Anarbaeva2025Socio; @Karassayev2025History; @Karassayev2025Struggle; @Hallez2025Introducin; @Croix2021Roundtable; @Razdykov2019Appearance].
-3. **Section 3: Imperial Integration and Soviet Era (3 modules, 1865AD to 1991AD)**:
-   - *Russian Conquest, Imperial Turkestan and the Steppe (1865AD to 1917AD, 11 sub-regions)*: Covering the military campaigns of Chernyaev, Romanovsky and Kaufmann, the establishment of the Governor-Generalships of Turkestan and the Steppe, the protectorate status of Bukhara and Khiva, Slavic peasant colonisation, the Trans-Caspian and Orenburg-Tashkent railways, the 1897 All-Russian Census (11,19M), and the 1916 Central Asian revolt, reaching 13,95M in 1917 [@Morrison2024Russian; @Rakhmatillaev2023Ethnic; @Chokobaeva2017Frontiers; @Mario2017Crisis; @Battis2016Aleksandr].
-   - *Russian Civil War, Basmachi and Early Soviet Transformation (1917AD to 1945AD, 10 sub-regions)*: Tracking the 1917-1921 Civil War and Turkestan famine, the Basmachi resistance movement, the 1924 national-territorial delimitation creating modern national republics, the catastrophic 1931-1933 Kazakh famine (*Asharshylyk*) reducing population to 12,85M in 1933, forced deportations of Koreans, Germans and Chechens, and wartime industrial mobilization reaching 16,95M in 1945 [@TEGIN2026Soviet; @Khudayarov2026Formation; @Norbekov2026Migration; @Omarova2026Formation; @Kokaisl2026Tsarist; @Zhanymkhan2025Ethnodemog; @Kaipbayeva2025Famine].
-   - *Post-War Soviet Central Asian Republics (1945AD to 1991AD, 48 administrative divisions)*: Documenting post-war reconstruction, the Virgin Lands campaign (*Tselina*) in northern Kazakhstan, rapid industrialisation, large-scale cotton expansion and canal construction (such as the Karakum Canal), high indigenous fertility rates, and population growth from 16,95M in 1945 to 50,94M in the final Soviet census of 1989-1991 across all 48 constituent oblasts [@Anon2026Demographi; @Didovets2026Towards; @Lysenko2025Regional; @Yormirzoev2025Economy; @Klaus2024Early; @Mussataev2024Water; @Lovett2022Fate].
-4. **Section 4: Modern Censuses (1 module, 1991AD to 2026AD)**:
-   - *Post-Soviet Central Asia (1991AD to 2026AD, 48 administrative divisions)*: Tracking independence across Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan and Tajikistan, mass Slavic and German out-migration from Kazakhstan, post-2000 economic recovery and rapid urbanisation (Astana, Almaty, Shymkent), steady natural increase in Uzbekistan and Tajikistan, and combined domain expansion to 82,67M in 2025 [@Anon2026Interethni; @Mukhamejan2026Long; @Miazin2025Developmen; @Sheriyazdanov2025Main; @Makhanov2025Post; @Golunov2025Central; @Nikolaeva2024Changes].
+Across the Ancient and Classical period, two Central Asian modules span 10000BC to 500AD alongside a dedicated ancient Bactrian and Afghan module running to 632AD. *Prehistoric Central Asian Steppe and Oases* (10000BC to 1000BC; 8 sub-regions) tracks post-glacial foragers, Kelteminar delta groups, Sarazm proto-urban metalworkers, Namazga piedmont farmers, Botai horse herders, Sintashta fortified settlements and the Bactria-Margiana Archaeological Complex (BMAC) [@Gill2025Ancient; @Zhou2026Silkworm; @MirMakhamad2026Seeds; @Miller2026Cultivatin; @Grigoriev2025Indo; @Zhao2026Tracing; @Outram2023Horse; @Roberto2024Irrigating]. *Scythian, Saka and Classical Oasis States* (1000BC to 500AD; 9 sub-regions) follows Saka and Massagetae confederations, Achaemenid satrapies, Greco-Bactrian cities such as Ai-Khanoum, Parthian Nisa, the Kushan Empire, Kangju along the middle Syr Darya, Wusun pastoralists in Semirechye and fortified Chorasmia [@Armaroli2026Tracing; @MirMakhamad2024Agricultur; @Morris2021Economic; @Morris2023Economic; @Morris2023Political; @BETTS2016Akchakhan; @Francfort2020Quelques; @Grenet2025Histoire]. South of the Oxus, *Ancient Afghanistan, Bactria and Arachosia* (10000BC to 632AD; 5 sub-regions) traces Neolithic highland occupation, Bronze Age Oxus exchange, Achaemenid and Graeco-Bactrian urbanism, and Kushan-Sasanian agrarian settlement across the Hindu Kush and Helmand basins [@BirchChapman2017Estimating; @Budja2009Early; @Roberts2017Human; @Fariello2024Battriana].
 
-Together, the nine modules incorporate 161 historical and contemporary analytical units that encompass every square kilometre of Central Asia without territorial gaps or spatial overlaps.
+Across the Mediaeval and Early Modern periods, three Central Asian modules span 500AD to 1865AD alongside a mediaeval Afghan Khorasan module (632AD to 1747AD; 5 sub-regions). *Turkic Migrations and Islamisation of Turan* (500AD to 1219AD; 9 sub-regions) follows the First and Western Turkic Khaganates, Sogdian trade networks, the 751AD Battle of Talas, Samanid Bukhara and Samarkand, Karakhanid Chuy valley urbanisation, Seljuk Merv and the Khwarazmshah Empire up to its mediaeval zenith of 6,95M [@Ilxomovna2026Reconstruc; @Sharipbayeva2026Geopolitic; @kyzy2025Religious; @Knar2024Turkic; @Pardaev2019Design; @Gunduz2026Journey; @MirMakhamad2023Testing; @Garosi2025Frontier]. *Mongol Conquest and Timurid Central Asia* (1219AD to 1500AD; 8 sub-regions) documents the Mongol destruction of Khwarazmian and Khorasanian cities, partition between the Chagatai Ulus and Golden Horde, the 44% demographic drop to 3,90M in 1250AD, and Timurid agrarian reconstruction centred on Samarkand and Herat, reaching 5,40M by 1500AD [@Amlashi2025Consequenc; @Akhmetkul2025History; @Stephen2012Deep; @Balabanlilar2007Lords; @Laruelle2021Central; @Zali2022Necessity; @Nurullayeva2025Timurid]. *Uzbek Khanates and Kazakh Hordes* (1500AD to 1865AD; 8 sub-regions) follows Shaybanid consolidation across Bukhara, Khiva and Kokand, the emergence of the three Kazakh Zhuzes (Senior, Middle and Junior), the eighteenth-century Dzungar wars (*Aqtaban Shubyryndy*), and renewed oasis irrigation lifting numbers to 9,15M [@Wang2026Russian; @Toraigyrov2026Topical; @Anarbaeva2025Socio; @Karassayev2025History; @Karassayev2025Struggle; @Hallez2025Introducin; @Razdykov2019Appearance; @Gafurova2026Waqf]. Alongside these northern khanates, *Mediaeval Afghanistan and Eastern Khorasan* traces Ghaznavid, Ghurid, Timurid and Mughal-Safavid frontier shifts across Kabul, Ghazni, Herat and Kandahar [@Bosworth2007Historic].
+
+Across the Imperial and Soviet era, three Central Asian modules cover 1865AD to 1991AD while a fourth tracks Durrani and Barakzai Afghanistan (1747AD to 1919AD; 5 sub-regions). *Imperial Russian Turkestan and the Steppe* (1865AD to 1917AD; 11 sub-regions) covers Tsarist conquest, the Governor-Generalships of Turkestan and the Steppe, Bukharan and Khivan protectorates, Slavic peasant settlement, railway integration, the 1897 All-Russian Census (11,19M) and the 1916 revolt [@Morrison2024Russian; @Morrison2014Peasant; @Rakhmatillaev2023Ethnic; @Chokobaeva2017Frontiers; @Battis2016Aleksandr; @Vasilyev2023Shelter]. *Civil War, Basmachi and Early Soviet* (1917AD to 1945AD; 10 sub-regions) traces revolutionary conflict, the 1924 national-territorial delimitation, the 1931-1933 Kazakh collectivisation famine (*Asharshylyk*, lowering totals to 12,85M) and wartime deportations [@TEGIN2026Soviet; @Khudayarov2026Formation; @Norbekov2026Migration; @Omarova2026Formation; @Kokaisl2026Tsarist; @Zhanymkhan2025Ethnodemog; @Kaipbayeva2025Famine; @Pianciola2016Towards]. *Post-War Soviet Central Asian Republics* (1945AD to 1991AD; 48 oblast divisions) documents the Virgin Lands campaign (*Tselina*), irrigated cotton expansion and high indigenous fertility carrying population to 49,38M in 1989 and 50,95M in 1991 [@Anon2026Demographi; @Didovets2026Towards; @Lysenko2025Regional; @Yormirzoev2025Economy; @Klaus2024Early; @Mussataev2024Water; @Lovett2022Fate; @Dudoignon2021Holy]. *Durrani and Barakzai Afghanistan* covers the rise of the Durrani confederation, nineteenth-century centralisation under Amir Abd al-Rahman Khan and Anglo-Russian frontier delimitation [@Barfield2012Centraliza; @Kakar1968Consolidat; @Morrison2013Twin; @Fuoli2017Colonialis; @Fitzhardinge1968Establishm].
+
+In the contemporary period, *Post-Soviet Central Asia* (1991AD to 2026AD; 48 administrative divisions) captures post-independence out-migration from Kazakhstan, civil conflict in Tajikistan, differential fertility across Uzbekistan and urban concentration reaching 82,67M across the five republics in 2025 (79,90M in unadjusted republic series where Turkmenistan's latest census reflects 2022) [@Anon2026Interethni; @Mukhamejan2026Long; @Miazin2025Developmen; @Sheriyazdanov2025Main; @Makhanov2025Post; @Golunov2025Central; @Nikolaeva2024Changes; @Group2021Demographi]. Parallel tracking in *Modern Afghanistan* (1919AD to 2026AD; 34 provinces) links the 1979 census baseline (13,18M) to twenty-first-century provincial estimates (31,08M in 2020) [@Wafayezada2025Demographi; @Abbasi2024Displaceme; @Hakeemi2026Migration; @Runfola2020GeoBoundaries]. Together, the 13 modules incorporate 208 analytical units (159 in the five Central Asian republics and 49 in Afghanistan) without territorial gaps or spatial overlaps.
 
 ## Archaeological Substrata and Non-Stationary Matérn Kriging
 
-Prehistoric and early historical rural settlement potential across the 65.332 active 5-arcminute terrestrial cells (3.890.946 km²) of Project SARAY is derived from an exhaustive compilation of regional national monument registers, archaeological excavations, radiocarbon archives, kurgan inventories, fortified settlements and epigraphic gazetteers, eliminating reliance on crowdsourced global directories. The database consolidates 41.619 composite site records across fourteen repositories and nine chronological horizons, incorporating:
-
-- The UCL Central Asian Archaeological Landscapes (CAAL) database, contributing 22.454 monuments (5.073 dated horizons and 17.381 typed monuments);
-- The Uzbekistan Cabinet of Ministers Resolution No. 846 National Register of Immovable Cultural Heritage (6.156 geocoded pre-1917 archaeological sites, madrasas, caravanserais and urban monuments);
-- The Harvard Dataverse Archaeological Atlas of Published Excavations (2.642 peer-reviewed excavation sites across Central Asia);
-- POLARIS Institute of Archaeology Russian Academy of Sciences frontier buffer records (2.384 sites along the northern steppe transition);
-- The ArchAtlas Central Asia inventory (2.317 tell settlements, kurgans and irrigation systems);
-- The Pleiades Gazetteer of Ancient Geography (1.613 classical sites across Bactria, Sogdiana, Chorasmia and Parthia);
-- The C14Bazaar, p3k14c and NERD prehistoric radiocarbon archives (1.346 radiometric determinations);
-- The Reich Laboratory Ancient Archaeogenetic Database (AADR v66, 885 ancient DNA specimen coordinates);
-- The Al-Thurayya Islamic Gazetteer (827 mediaeval urban and route stations);
-- JADE Xinjiang frontier records (656 archaeological coordinates along the Tian Shan corridors);
-- The Kazakhstan Ministry of Culture and Sports Order No. 88 National Monument Register (185 geocoded pre-1917 historical monuments);
-- The Tegiszhol Bronze and Iron Age Radiocarbon Corpus (81 steppe radiometric determinations);
-- Scholarly regional archaeological catalogues (73 specialised site monographs).
+Rural habitation potential across the 75.170 valid 5-arcminute terrestrial cells in the unified Central Asian and Afghan kriging mask (encompassing the 65.332 cells of the five-republic core and 9.002+ cells across the Afghan plateau) derives from national monument registries, peer-reviewed excavation atlases, radiocarbon databases, ancient DNA specimen coordinates and Islamic historical gazetteers, with zero crowdsourced entries. Primary regional coverage relies on the UCL Central Asian Archaeological Landscapes (CAAL) repository, the Uzbekistan Cabinet of Ministers Resolution No. 846 National Register of Immovable Cultural Heritage, the Kazakhstan Ministry of Culture and Sports Order No. 88 National Monument Register, the Harvard Dataverse Archaeological Atlas of Published Excavations, ArchAtlas Central Asia, the Pleiades Gazetteer of Ancient Geography, the Al-Thurayya Islamic Gazetteer, the Reich Laboratory Ancient DNA Resource (AADR), and radiometric corpora from C14Bazaar, p3k14c, NERD and Tegiszhol, supplemented by Russian Academy of Sciences steppe records, National Academy of Sciences of Kyrgyzstan surveys, Donish Institute records in Tajikistan, YuTAKE expeditions in Turkmenistan and JADE Xinjiang corridor inventories [@Mallick2024Allen; @BendezuSarmiento2024Protohisto; @Berger2023Rise; @Billings2022Agricultur; @Chang2022Ancient; @MirMakhamad2021Qarakhanid].
 
 ```{r fig-kriging, results='asis'}
 viscount_figure(
   "figures/fig3_saray_kriging_diagnostics.png",
-  "Central Asia non-stationary Matérn (nu = 3/2) kriging diagnostics: 442 domestic catchments, semivariogram fit (tau1 = 1,6739, R2 = 0,999) and site intensity across nine archaeological horizons.",
+  "Non-stationary Matérn (nu = 3/2) kriging diagnostics: earlier five-republic semivariogram calibration (tau1 = 1,67, R2 = 0,999) and weighted domestic site mass across nine Holocene horizons.",
   "fig:kriging-diagnostics"
 )
 ```
 
-The nine chronological horizons span the full developmental sequence of human occupation across Central Asia:
+Nine chronological horizons partition the archaeological record across the full Holocene sequence (Table \ref{tab:kriging-horizons}). Horizon 1 (10000BC to 6000BC) captures Epipalaeolithic, Mesolithic and Early Neolithic forager camps, Hissar rock shelters and Kelteminar wetland sites (33.838 active cells). Horizon 2 (6000BC to 3000BC) records Chalcolithic Jeitun and Namazga mudbrick villages along the Kopet Dag, early copper metallurgy at Sarazm and Botai horse pastoralism on the northern steppe (38.702 active cells) [@Outram2023Horse; @Dupuy2025Rocks]. Horizon 3 (3000BC to 1000BC) encompasses Bronze Age walled oases of the Oxus Civilisation (Gonur Depe, Togolok, Ulug-Depe), Sintashta fortified circular towns and Andronovo kurgan cemeteries (46.780 active cells) [@Chen2022Morphotype; @GuarinoVignon2022Genetic; @Grigoriev2023Horse]. Horizon 4 (1000BC to 250BC) tracks Iron Age Saka royal burials (Issyk, Tasmola, Chilikta), Yaz settlements, Achaemenid satrapal capitals and Greco-Bactrian cities such as Ai-Khanoum (49.101 active cells) [@REZAEI2024Bronze; @Namen2025Human].
 
-- Horizon 1 (Epipalaeolithic, Mesolithic and Early Neolithic, c. 10000BC to 6000BC): Forager camps, rock shelters, Kelteminar hunter-gatherers, early piedmont gathering (active cells 51.089, mean intensity 0,0062);
-- Horizon 2 (Chalcolithic, Namazga I-III, Sarazm and Botai, c. 6000BC to 3000BC): Early mudbrick farming settlements along the Kopet Dag, proto-urban copper metallurgy at Sarazm in the Zarafshan valley, and early horse domestication at Botai in northern Kazakhstan (active cells 51.089, mean intensity 0,0032);
-- Horizon 3 (Bronze Age, BMAC, Sintashta and Andronovo, c. 3000BC to 1000BC): Monumental walled centres of the Oxus Civilization (Gonur Depe, Togolok), fortified circular settlements of Sintashta, and pastoralist Andronovo kurgan complexes (active cells 51.089, mean intensity 0,0354);
-- Horizon 4 (Iron Age, Saka, Achaemenid and Hellenistic, c. 1000BC to 250BC): Saka elite kurgans (Issyk, Tasmola, Chilikta), Achaemenid satrapy capitals (Marakanda, Balkh), and Greco-Bactrian city fortresses (active cells 51.089, mean intensity 0,0538);
-- Horizon 5 (Kushan, Kangju, Wusun and Parthian Antiquity, c. 250BC to 500AD): Classical Kushan cities (Dalverzin Tepe, Termez, Kara Tepe), Kangju fortified oasis settlements along the Syr Darya, Wusun tumuli in Semirechye, and ancient Chorasmian defensive networks (active cells 51.089, mean intensity 0,0679);
-- Horizon 6 (Sogdian, Turkic and Early Islamic, c. 500AD to 900AD): Sogdian aristocratic estates and merchant cities (Panjakent, Varakhsha, Paykend), Western Turkic Khaganate garrisons along the Chuy valley (Suyab, Navekat, Taraz), and early Islamic administrative nodes (active cells 51.117, mean intensity 0,0479);
-- Horizon 7 (Samanid, Karakhanid, Seljuk and Khwarazmshah, c. 900AD to 1219AD): Golden Age Islamic capitals (Bukhara, Samarkand, Merv, Gurganj), Chuy valley trading cities, and monumental minaret and caravanserai complexes (active cells 51.117, mean intensity 0,0447);
-- Horizon 8 (Mongol, Chagatai and Timurid, c. 1219AD to 1500AD): Post-conquest urban revivals, Chagatai ulus centres, and imperial Timurid capitals (Samarkand, Shahrisabz, Herat) characterized by grand public architecture (active cells 51.117, mean intensity 0,0845);
-- Horizon 9 (Uzbek Khanates and Kazakh Zhuzes, c. 1500AD to 1865AD): Walled oasis capitals (Bukhara, Khiva, Kokand), winter pastoralist settlements (*kstau*) of the Kazakh Zhuzes, and steppe pilgrimage centres (Turkistan) (active cells 51.119, mean intensity 0,0236).
+Classical urban expansion culminates in Horizon 5 (250BC to 500AD), encompassing Kushan cities (Dalverzin Tepe, Termez), Kangju Syr Darya fortresses, Wusun tumuli in Semirechye and Chorasmian delta strongholds (50.269 active cells, mean intensity 0,0731) [@Morris2023Political; @Morris2021Economicb; @BETTS2016Akchakhan]. Horizon 6 (500AD to 900AD) follows Sogdian merchant towns (Panjakent, Varakhsha, Paykend), Western Turkic seats along the Chuy valley (Suyab, Navekat, Taraz) and early Islamic nodes (57.916 active cells). Horizon 7 (900AD to 1219AD) captures Samanid, Karakhanid, Seljuk and Khwarazmshah urban fluorescence across Bukhara, Samarkand, Merv and Gurganj (59.469 active cells). Horizon 8 (1219AD to 1500AD) records post-Mongol survival and Timurid architectural revival in Samarkand, Shahrisabz and Herat (60.787 active cells, maximum intensity 10,6356), while Horizon 9 (1500AD to 1865AD) maps Uzbek oasis capitals, Kazakh winter quarters (*kstau*) and steppe shrines such as Turkistan across 61.929 active cells.
 
 ```{r tbl-kriging-horizons, results='asis'}
+h_keys <- c(
+  "01_epipalaeolithic_mesolithic_early_neolithic",
+  "02_chalcolithic_namazga_sarazm_botai",
+  "03_bronze_age_bmac_sintashta_andronovo",
+  "04_iron_age_saka_achaemenid_hellenistic",
+  "05_kushan_kangju_wusun_parthian_antiquity",
+  "06_sogdian_turkic_early_islamic",
+  "07_samanid_karakhanid_seljuk_khwarazmshah",
+  "08_mongol_chagatai_timurid",
+  "09_uzbek_khanates_kazakh_zhuzes"
+)
+kstats <- kriging_meta$kriged_raster_stats
+get_kstat <- function (k, field, fallback) {
+  if (!is.null(kstats) && !is.null(kstats[[k]]) && !is.null(kstats[[k]][[field]])) {
+    return(as.numeric(kstats[[k]][[field]]))
+  }
+  fallback
+}
+fb_active <- c(33838, 38702, 46780, 49101, 50269, 57916, 59469, 60787, 61929)
+fb_mean <- c(0.008934, 0.004198, 0.042554, 0.055379, 0.073058, 0.048564, 0.051637, 0.06694, 0.038244)
+fb_p50 <- c(0.006766, 0.002442, 0.02559, 0.026167, 0.029282, 0.018306, 0.017965, 0.02382, 0.013537)
+fb_p90 <- c(0.019051, 0.008224, 0.084506, 0.106893, 0.144939, 0.095746, 0.107163, 0.146677, 0.075982)
+fb_max <- c(0.088797, 0.408561, 3.247833, 5.380184, 10.97261, 7.965267, 7.670002, 10.635571, 6.052647)
+
 df_horizons <- data.frame(
   Horizon = c(
     "H1: Epipalaeolithic, Mesolithic and Early Neolithic",
@@ -201,11 +212,11 @@ df_horizons <- data.frame(
     "1219AD-1500AD",
     "1500AD-1865AD"
   ),
-  Active_Cells = c("51.089", "51.089", "51.089", "51.089", "51.089", "51.117", "51.117", "51.117", "51.119"),
-  Mean_Intensity = c("0,0062", "0,0032", "0,0354", "0,0538", "0,0679", "0,0479", "0,0447", "0,0845", "0,0236"),
-  P50_Value = c("0,0052", "0,0022", "0,0280", "0,0429", "0,0475", "0,0321", "0,0272", "0,0524", "0,0161"),
-  P90_Value = c("0,0117", "0,0064", "0,0660", "0,0979", "0,1378", "0,1004", "0,0982", "0,1838", "0,0456"),
-  Max_Value = c("0,0529", "0,0444", "0,5150", "0,9041", "1,5031", "0,7592", "0,7724", "1,3748", "0,3380"),
+  Active_Cells = vapply(seq_along(h_keys), function (i) viscount_fmt_number(get_kstat(h_keys[i], "active_cells", fb_active[i]), 0L), character(1)),
+  Mean_Intensity = vapply(seq_along(h_keys), function (i) viscount_fmt_number(get_kstat(h_keys[i], "mean_value", fb_mean[i]), 4L), character(1)),
+  P50_Value = vapply(seq_along(h_keys), function (i) viscount_fmt_number(get_kstat(h_keys[i], "p50_value", fb_p50[i]), 4L), character(1)),
+  P90_Value = vapply(seq_along(h_keys), function (i) viscount_fmt_number(get_kstat(h_keys[i], "p90_value", fb_p90[i]), 4L), character(1)),
+  Max_Value = vapply(seq_along(h_keys), function (i) viscount_fmt_number(get_kstat(h_keys[i], "max_value", fb_max[i]), 4L), character(1)),
   Primary_Archaeological_Complexes = c(
     "Kelteminar forager sites, Hissar rock shelters, piedmont forager camps",
     "Namazga I-III oases, Sarazm proto-urban metal centre, Botai horse corrals",
@@ -221,54 +232,43 @@ df_horizons <- data.frame(
 )
 viscount_table(
   df_horizons,
-  "Nine chronological kriging horizons across Central Asia documenting active cells, intensity statistics and representative archaeological complexes.",
+  "Nine chronological kriging horizons across Central Asia and Afghanistan documenting active cells, intensity quantiles and representative archaeological complexes.",
   c("Kriging Horizon", "Temporal Bounds", "Active Cells", "Mean", "P50", "P90", "Max", "Archaeological and Cultural Complexes"),
   list(label = "tab:kriging-horizons", font_size = "scriptsize")
 )
 ```
 
-To eliminate arbitrary modern political boundary distortions, the spatial domain is partitioned using HydroBASINS Level 6 watershed units, comprising 442 domestic catchments and 281 frontier buffer catchments. Across the domestic domain, 396 catchments contain verified archaeological loci, yielding an administrative coverage ratio of 0,8959. The median Voronoi catchment radius is 42,43 km, with a 90th percentile of 69,31 km, reflecting the broad geographical spacing of Central Asian river systems.
+To avoid modern political boundary distortion, SARAY partitions the surface using HydroBASINS Level 6 watershed units comprising 797 domestic catchments, of which 741 contain active archaeological records (coverage ratio 0,9297), summing to 27.802 weighted unique domestic site loci (Kazakhstan 10.050 across 388 catchments; Uzbekistan 7.195 across 90 catchments; Turkmenistan 5.340 across 63 catchments; Tajikistan 2.174 across 39 catchments; Kyrgyzstan 857 across 46 catchments; plus Afghan and frontier catchments). The median Voronoi catchment radius is 39,10 km and the 90th percentile is 53,07 km, reflecting the wide spacing of arid Inner Asian drainage basins.
 
-Geostatistical interpolation relies on a two-dimensional Paciorek and Schervish non-stationary Matérn covariance kernel with fixed smoothness $\nu = 3/2$ [@Paciorek2006Matern]. The spatial covariance between two locations $s_i$ and $s_j$ is given by:
+Geostatistical interpolation uses a two-dimensional Paciorek and Schervish non-stationary Matérn covariance kernel with fixed smoothness $\nu = 3/2$ [@Paciorek2006Matern]:
 $$C(s_i, s_j) = \sigma^2 |\Sigma_i|^{1/4} |\Sigma_j|^{1/4} \left|\frac{\Sigma_i + \Sigma_j}{2}\right|^{-1/2} \left(1 + \frac{\sqrt{3} Q_{ij}}{\tau}\right) \exp\left(-\frac{\sqrt{3} Q_{ij}}{\tau}\right)$$
-where $Q_{ij} = \sqrt{(s_i - s_j)^T \left(\frac{\Sigma_i + \Sigma_j}{2}\right)^{-1} (s_i - s_j)}$, and $\Sigma_i$ represents the locally adaptive spatial metric tensor aligned to river valley orientation, piedmont alluvial fans and terrain slope.
-
-Residual kriging operates on top of five weighted least squares biophysical covariates: baseline habitation suitability ($\beta_0$), terrain slope suitability ($\beta_1$), ecozone agricultural productivity ($\beta_2$), distance decay from primary river channels ($\beta_3$, 12,5 km characteristic decay scale), and distance decay from regional lakes and endorheic inland seas ($\beta_4$, 25 km decay scale). Weighted least squares fitting across all nine horizons yields variogram parameters with regularised $\tau_1 = 1,6742$ and a residual determination coefficient of $R^2 = 0,999$.
+where $Q_{ij} = \sqrt{(s_i - s_j)^T \left(\frac{\Sigma_i + \Sigma_j}{2}\right)^{-1} (s_i - s_j)}$ and $\Sigma_i$ denotes the locally adaptive metric tensor aligned to river valley orientation, piedmont alluvial fans and terrain slope. Residual kriging operates on five weighted least squares biophysical covariates: baseline habitation suitability ($\beta_0$, ranging from 0,1829 in Horizon 1 to 0,0100 in Horizon 9), terrain slope suitability ($\beta_1 = 0,0100$), ecozone agricultural productivity ($\beta_2$, 0,0682 to 0,1038), fluvial distance decay ($\beta_3$, 0,0468 to 0,0904; 12,5 km scale) and lacustrine or endorheic shoreline proximity ($\beta_4$, 0,0799 to 0,1001; 25 km scale). Weighted least squares fitting produces regularised range parameters $\tau_1 = 1,3492$ and $\tau_2 = 2,9008$ (raw $\tau_1 = 1,5288$), nugget-to-sill ratios of 0,04 in eight horizons (0,22 in Horizon 8), and residual $R^2$ values between 0,9803 and 0,9995.
 
 ## Oasis Cadastres and Modern Statistical Continuities
 
-For historical periods following classical antiquity, SARAY synthesises empirical tax rolls, court chronicles and cadastral surveys by drawing on authoritative Central Asian demographic scholarship [@Morrison2024Russian; @Karassayev2025History; @Razdykov2019Appearance; @Zhanymkhan2025Ethnodemog; @Lovett2022Fate].
+For historical periods after classical antiquity, SARAY combines fiscal registers, Islamic geographical itineraries, court chronicles and colonial or republican censuses [@Morrison2024Russian; @Karassayev2025History; @Razdykov2019Appearance; @Zhanymkhan2025Ethnodemog; @Lovett2022Fate; @Bosworth2007Historic]. Pre-modern enumerations were fiscal and military assessments levied through land taxes (*kharaj*), religious tithes (*ushr*), non-Muslim poll levies (*jizya*), pastoral herd tributes (*zakat*) and irrigation corvée obligations rather than statistical headcounts. In Bukhara, Khiva and Kokand, taxes were assessed per plow-land unit (*tanap* or *plug*), canal water share or registered hearth (*tütün*), omitting clergy, sayyids, madrasa students, military retainers, servile households and landless labourers; SARAY applies standard 10% to 15% upward adjustments to recover total de facto inhabitants [@Anon2016Visions; @Gafurova2026Waqf].
 
-Pre-modern enumerations in Central Asia were fiscal and military assessments designed to levy land taxes (*kharaj*), religious tithes (*ushr*), poll taxes on non-Muslim subjects (*jizya*), nomadic livestock tributes (*zakat*), and corvée labour obligations for canal dredging rather than statistical headcounts. In the sedentary oasis emirates of Bukhara, Khiva and Kokand, taxation was assessed by plow-land units (*tanap* or *plug*), irrigation canal shares, or registered hearths (*tütün*). Official fiscal returns routinely omitted Islamic clergy, sayyids, madrasa students, military retainers, domestic servile classes, and destitute rural labourers, requiring systematic upward adjustments of ten to fifteen per cent to recover total de facto inhabitants.
-
-Across the nomadic steppe, the Kazakh Khanate and its constituent Zhuzes operated under customary pastoralist territorial tenure (*adat*). Seasonal migration between summer pastures (*zhailau*) and sheltered winter quarters (*kstau*) was organized through extended patrilineal clans (*ru*). Demographic numbers were preserved through oral lineage genealogies (*shezhire*), military levy tallies (*tuman* and *alash*), and tsarist frontier intelligence reports [@Razdykov2019Appearance; @Karassayev2025History]. Russian frontier administrators recorded kibitka hearth counts, multiplying registered tents by average pastoralist family sizes of five to six individuals.
-
-From 1865 onward, SARAY links these dynastic and steppe baselines to modern scientific censuses. The Russian conquest established direct colonial statistical surveys across Syr Darya, Ferghana, Samarkand, Semirechye and Transcaspian Oblasts, culminating in the first scientific census of 28 January 1897 conducted by the Central Statistical Committee of the Russian Empire [@Morrison2024Russian; @Rakhmatillaev2023Ethnic]. In the early Soviet period, the 1920 and 1926 All-Union Censuses recorded baseline population prior to the catastrophic collectivisation famine of 1931-1933, which killed over 1,5M Kazakhs and caused hundreds of thousands of refugees to flee across international frontiers [@Zhanymkhan2025Ethnodemog; @Kaipbayeva2025Famine]. Following post-war recovery, unbroken decennial censuses in 1959, 1970, 1979 and 1989 document rapid indigenous demographic expansion across all five Soviet republics [@Anon2026Demographi; @Lysenko2025Regional; @Lovett2022Fate]. Since 1991, modern statistical agencies—including the Bureau of National Statistics of Kazakhstan, the Statistics Agency of Uzbekistan, the National Statistical Committee of the Kyrgyz Republic, the Agency on Statistics of Tajikistan, and the State Committee of Turkmenistan on Statistics—provide national census and vital registration series carried through 2025 [@Anon2026Interethni; @Mukhamejan2026Long; @Makhanov2025Post].
+Across the northern steppe, the Kazakh Khanate organised seasonal movement between summer pastures (*zhailau*) and winter camps (*kstau*) under customary *adat* tenure through patrilineal clans (*ru*), preserving numbers in oral genealogies (*shezhire*), military levies (*tuman* and *alash*) and tsarist frontier *kibitka* (yurt) tallies converted at five to six persons per household [@Razdykov2019Appearance; @Karassayev2025History; @Anon2024Revisiting]. From 1865 onward, Russian imperial statistical surveys across Syr Darya, Ferghana, Samarkand, Semirechye and Transcaspian Oblasts led to the 28 January 1897 All-Russian Census [@Morrison2024Russian; @Rakhmatillaev2023Ethnic]. Early Soviet enumerations in 1920 and 1926 recorded pre-collectivisation totals before the 1931-1933 Kazakh famine, while the 1959, 1970, 1979 and 1989 censuses track post-war expansion [@Zhanymkhan2025Ethnodemog; @Kaipbayeva2025Famine; @Anon2026Demographi; @Lysenko2025Regional; @Lovett2022Fate]. After 1991, national statistical offices in Kazakhstan, Uzbekistan, Kyrgyzstan, Tajikistan, Turkmenistan and Afghanistan supply census and vital registration series through 2020-2025 [@Anon2026Interethni; @Mukhamejan2026Long; @Makhanov2025Post; @Wafayezada2025Demographi].
 
 ## Urban Agglomeration and Settlement Gazetteers
 
-Urban settlements across Project SARAY are catalogued in discrete gazetteer archives encompassing 18.135 chapter-settlement records across all nine chapters. Each settlement carries permanent composite identifiers, WGS84 geographic coordinates, normalised historical toponyms across Latin, Cyrillic and Arabic traditions, foundation horizons, administrative ranks, and historical population trajectories.
+Settlement records across all 13 modules total 21.512 chapter-settlement entries (17.363 in the nine five-republic chapters and 4.149 in the four Afghan chapters), each storing permanent identifiers, WGS84 coordinates, multilingual Latin, Cyrillic and Arabic toponyms, foundation horizons, administrative ranks and historical population series [@Rasulov2021Importance]. To prevent urban double-counting inside rural grid cells, SARAY executes a five-step disaggregation sequence:
 
-To prevent urban populations from being double-counted within rural agricultural pixels, SARAY implements an urban disaggregation algorithm:
-1. Urban settlement coordinates are buffered according to their historical rank and physical extent (2 km to 15 km buffer radius) and projected onto the 5-arcminute raster grid;
-2. Settlement populations at each benchmark year are assigned directly to the corresponding urban grid cells;
-3. Urban pixel totals are subtracted from their respective sub-regional population targets, yielding residual rural population totals;
-4. Residual rural populations are disaggregated across non-urban pixels using the normalised non-stationary Matérn kriging suitability weights;
-5. A multi-pass separable Gaussian filter smoothing kernel eliminates seam discontinuities across administrative borders while preserving sub-regional totals.
+1. Urban settlement points are buffered according to historical rank and physical extent (2 km to 15 km) and mapped onto the 5-arcminute grid.
+2. Benchmark urban populations are assigned directly to the corresponding urban grid cells.
+3. Urban pixel totals are subtracted from sub-regional totals to derive residual rural targets.
+4. Residual rural populations are distributed across non-urban terrestrial cells using the normalised non-stationary Matérn kriging weights.
+5. Multi-pass separable Gaussian border feathering removes administrative seam steps while conserving sub-regional sums.
 
-Annual live continuity outside verified border splice years (1924, 1925, 1936 and 1991AD) is enforced through constrained monotonic cubic Hermite splines, maintaining year-on-year aggregate turnover below 2,0% and preventing artificial statistical jumps during intercensal intervals.
+Annual continuity outside documented border splice years (1924, 1925, 1936 and 1991) uses constrained monotonic cubic Hermite splines, holding year-on-year aggregate turnover below 2,0% during intercensal intervals.
 
 # Testing and Validation
 
-Project SARAY enforces five orthogonal validation checks across all nine constituent chapters:
+Five diagnostic checks govern quality control across all 13 chapters and 208 analytical units. First, areal mask checks confirm zero empty sub-regions, zero synthetic bounding-box cuts and exact territorial containment across the 3.890.946 km² five-republic mask and the 49 Afghan provincial units, with polygon borders following watershed divides and historical administrative lines [@Runfola2020GeoBoundaries]. Second, kriging diagnostics confirm regularised $\tau_1 = 1,3492$ and $\tau_2 = 2,9008$, median Voronoi catchment radius 39,10 km and residual $R^2$ from 0,9803 to 0,9995 across all nine horizons, suppressing uninhabited dune interiors in the Karakum and Kyzylkum while resolving oasis ribbons along the Amu Darya, Syr Darya, Zarafshan, Murghab, Chuy, Ili and Helmand corridors. Cross-frontier harmonisation along the POLARIS northern steppe boundary yields median absolute log10 discrepancies of 0,0587 in 1000AD, 0,0702 in 1200AD, 0,2008 in 1500AD, 0,1787 in 1700AD and 0,1779 in 1900AD.
 
-1. **Areal Mask Integrity**: All nine modular masks contain zero empty sub-regions, zero synthetic bounding-box cuts, and complete territorial containment across 161 analytical units covering 3.890.946 km². Explicit polygon boundaries follow hydrographic divides and historical administrative borders without raster clipping errors.
-2. **Kriging Sharpness and Continuity**: Across all nine Holocene horizons, variograms achieve regularised $\tau_1 = 1,6742$ and $R^2 = 0,999$, with an effective median Voronoi radius of 42,43 km. Visual inspection confirms sharp fluvial and oasis alignment along the Amu Darya, Syr Darya, Zarafshan, Murghab, Chuy, Ili and Irtysh river systems, with zero isotropic Voronoi artefacts and complete suppression of uninhabitable dune fields in the Karakum and Kyzylkum deserts.
-3. **Gazetteer Deduplication and Coverage**: All 13.703 catalogued settlements pass coordinate bounds checks, parent sub-region containment, and pairwise proximity audits (zero same-jurisdiction active settlement pairs within 1,5 km after 1865AD).
-4. **Toponymic Disambiguation and Anti-Collision Protection**: Historical toponymic shifts are systematically resolved across multilingual scripts. The model distinguishes historical capitals from modern administrative cities, isolating ancient Marakanda and Afrosiyob from modern Samarkand, separating ancient Chach and Binkath from modern Tashkent, distinguishing Gurganj from modern Kunya-Urgench, separating ancient Nisa from modern Ashgabat, isolating Pishpek and Frunze from modern Bishkek, and separating Verny from modern Almaty.
-5. **Continuity and Visual Inspection**: Annual live continuity checks confirm that year-on-year population changes remain within demographic viability bounds outside catastrophic famine intervals. All diagnostic figures pass optical inspection for zero label occlusion, proper aspect ratio and publication-grade cartographic clarity.
+Third, gazetteer audits confirm valid geographic coordinates, parent sub-region containment and pairwise proximity separation across all 21.512 settlement records (zero duplicate active settlements within 1,5 km inside the same jurisdiction after 1865AD). Fourth, multilingual toponymic disambiguation separates ancient sites from successor cities: Marakanda and Afrosiyob from Samarkand, Chach and Binkath from Tashkent, Gurganj from Kunya-Urgench, ancient Nisa from Ashgabat, Pishpek and Frunze from Bishkek, Verny from Almaty, and Bactra from modern Mazar-i-Sharif. Fifth, annual continuity audits check year-on-year growth bounds outside documented wartime and famine shocks, and every diagnostic figure passes visual inspection for legible labels, balanced aspect ratio and unobstructed margins.
 
-```{r tbl-all-9-modules, results='asis'}
+```{r tbl-all-modules, results='asis'}
 mod_rows <- lapply(mod_summaries, function (s) {
   data.frame(
     Module = s$label,
@@ -285,9 +285,9 @@ df_mods <- do.call(rbind, mod_rows)
 rownames(df_mods) <- NULL
 viscount_table(
   df_mods,
-  "All nine Project SARAY regional modules showing chronological bounds, sub-region counts, settlement counts, start and end populations, and peak populations.",
+  "All thirteen SARAY regional modules showing chronological bounds, sub-region counts, settlement counts, start and end populations and peak populations.",
   c("Regional Module", "Temporal Span", "Sub-regions", "Settlements", "Start Pop.", "End Pop.", "Peak (Year)"),
-  list(label = "tab:all-9-modules", font_size = "footnotesize")
+  list(label = "tab:all-modules", font_size = "footnotesize")
 )
 ```
 
@@ -295,93 +295,67 @@ viscount_table(
 
 ## Prehistoric Demography and Forager-Pastoralist Transitions
 
-The demographic history of Central Asia between 10000BC and 1000BC illustrates how post-glacial climatic amelioration shaped distinct hunter-gatherer adaptations, early food-producing oases, and mobile pastoralist economies across the steppe and desert biomes (Figure \ref{fig:trajectory}) [@Gill2025Ancient; @Zhou2026Silkworm; @MirMakhamad2026Seeds; @Miller2026Cultivatin].
+Between 10000BC and 1000BC, post-glacial warming reshaped Central Asian demography along a sharp north-south ecological divide (Figure \ref{fig:trajectory}) [@Gill2025Ancient; @Zhou2026Silkworm; @MirMakhamad2026Seeds; @Miller2026Cultivatin; @Allentoft2024Population]. At the end of the Last Glacial Maximum (10000BC), small Upper Palaeolithic and Mesolithic bands occupied piedmont springs in the Pamir, Tian Shan and Kopet Dag foothills and pluvial lake margins, numbering roughly 40k across the five-republic domain [@Gill2025Ancient]. During the Holocene Climatic Optimum (6000BC to 3000BC), wetter conditions expanded riverine gallery woodland and wetland corridors. Along the southern Kopet Dag piedmont, Jeitun and Namazga villagers cultivated emmer wheat and two-row barley alongside domestic sheep and goats, while Kelteminar fisher-foragers occupied the ancient Akcha Darya delta of the lower Amu Darya [@Zhou2026Silkworm; @MirMakhamad2026Seeds; @Jacques2024Linguistic]. At Sarazm in the upper Zarafshan valley, irrigated farming and copper-tin metallurgy sustained over three thousand residents by 3500BC, lifting regional totals to 340k by 4000BC and 520k by 3000BC [@Berger2023Rise].
 
 ```{r fig-trajectory, results='asis'}
 viscount_figure(
   "figures/fig2_saray_long_run_trajectories.png",
-  "Long-run population trajectories across Central Asia (10000BC to 2025AD) on logarithmic and linear scales, illustrating the 1219AD Mongol shock, 1933AD famine and modern republic growth.",
+  "Long-run population trajectories across Central Asia (10000BC to 2025AD) on logarithmic and linear scales, showing the 1219AD Mongol shock, 1933AD famine and post-war growth.",
   "fig:trajectory"
 )
 ```
 
-At the close of the Last Glacial Maximum (10000BC), small mobile bands of Upper Palaeolithic and Mesolithic foragers occupied the foothills of the Pamir, Tian Shan and Kopet Dag mountains and the shores of pluvial lakes, supporting an aggregate domain population of approximately 40k [@Gill2025Ancient]. During the Holocene Climatic Optimum (6000BC to 3000BC), rising temperatures and increased precipitation expanded riverine gallery forests and wetland habitats. In the southern piedmonts, the Jeitun and Namazga cultures established the earliest mudbrick farming villages reliant on emmer wheat, two-row barley and domestic sheep and goats, while contemporary Kelteminar hunter-fishers flourished along the ancient delta channels of the Amu Darya (Akcha Darya) and Zeravshan [@Zhou2026Silkworm; @MirMakhamad2026Seeds]. At the proto-urban settlement of Sarazm in the Zarafshan valley, intensive irrigation agriculture and metallurgical exploitation of local tin and copper deposits sustained over three thousand inhabitants by 3500BC.
-
-Concurrently across the northern steppe, the Botai culture (c. 3700BC to 3100BC) in northern Kazakhstan established large semi-subterranean pit-house settlements (such as Botai and Krasny Yar) centered on the earliest documented horse husbandry, exploiting horses for meat, traction and mare's milk [@Gill2025Ancient]. During the Bronze Age (c. 3000BC to 1000BC), two major cultural spheres transformed the demography of Central Asia. In the south, the Bactria-Margiana Archaeological Complex (BMAC or Oxus Civilization) constructed monumental walled proto-urban centres with palaces, temples and extensive irrigation networks along the Murghab and northern Afghan deltas (Gonur Depe, Togolok, Dashly), supporting nucleated populations exceeding five to ten thousand people per oasis [@Miller2026Cultivatin; @Grigoriev2025Indo]. In the north, the Sintashta and Andronovo horizons introduced spoke-wheeled chariots, bronze metallurgy, and agro-pastoralist settlements across the steppe, facilitating population expansion. By 1000BC, total population across the SARAY domain expanded to 1,45M.
+Across the northern steppe, the Chalcolithic Botai culture (c. 3700BC to 3100BC) built semi-subterranean pit-house villages such as Botai and Krasny Yar centred on early horse husbandry, meat, traction and mare's milk [@Outram2023Horse; @Librado2024Widespread; @Scott2022Emergence]. During the Bronze Age (3000BC to 1000BC), two complementary complexes transformed demographic scale. In the southern oases, the Bactria-Margiana Archaeological Complex (BMAC) erected walled centres with monumental temples, granaries and canal networks along the Murghab delta and northern Bactria (Gonur Depe, Togolok, Ulug-Depe, Dashly), sustaining nucleated communities of 5k to 10k inhabitants per oasis [@Yoldoshev2026Osiyoning; @Rasulova2025Formation; @Roberto2024Irrigating; @BendezuSarmiento2024Protohisto; @Billings2022Agricultur; @Chen2022Morphotype; @GuarinoVignon2022Genetic]. Across the northern steppe, Sintashta fortified settlements and Andronovo agro-pastoralists spread bronze metallurgy, spoke-wheeled chariots and mixed herding across Kazakhstan and Semirechye, lifting the five-republic total to 980k in 2000BC and 1,45M by 1000BC [@Grigoriev2025Indo; @Grigoriev2023Horse; @Dupuy2025Rocks; @Chang2022Ancient; @Ning2021Ancient; @Taylor2020Early; @Zhao2026Tracing].
 
 ## Ancient State Formation, Steppe Confederations and Oasis Empires
 
-Between 1000BC and 500AD, the diffusion of iron technology, qanat and surface canal irrigation, and continental imperial statecraft transformed Central Asia into a vital commercial and political nexus connecting China, India, Iran and the Mediterranean [@Armaroli2026Tracing; @MirMakhamad2024Agricultur; @Morris2021Economic; @Morris2023Economic].
+From 1000BC to 500AD, iron metallurgy, *qanat* and surface canal engineering and imperial statecraft integrated Central Asian oases and steppes into trans-Eurasian trade networks linking China, India, Iran and the Mediterranean [@Armaroli2026Tracing; @MirMakhamad2024Agricultur; @Morris2021Economic; @Morris2023Economic; @Zhang2023Characteri]. On the northern steppe, Saka and Massagetae nomadic confederations erected monumental royal kurgans at Issyk, Tasmola and Chilikta, while upland cave and valley sites in the western Tian Shan reflect persistent seasonal mobility [@Armaroli2026Tracing; @Zhao2026Tracing; @Namen2025Human; @SENGUL2024Origin; @Conte2025Deconstruc]. South of the Syr Darya, Cyrus the Great and Darius I incorporated Bactria, Sogdiana, Chorasmia and Margiana into Achaemenid satrapies during the sixth century BC. Following Alexander's campaigns (329-327BC), Seleucid and Greco-Bactrian rule introduced civic fortifications and monetised exchange, exemplified by Ai-Khanoum on the Oxus [@Sanahuja2020Historiogr; @Francfort2020Quelques; @Grenet2025Histoire; @Fariello2024Battriana].
 
-Across the northern and central steppe, Saka and Massagetae nomadic confederations mobilized vast mounted armies, constructing monumental royal kurgans with rich gold regalia (such as the Golden Warrior of Issyk, and the royal burials of Tasmola and Chilikta) [@Armaroli2026Tracing; @Zhao2026Tracing]. In the southern oasis basins, Cyrus the Great and Darius I incorporated Bactria, Sogdiana, Chorasmia and Margiana into the Achaemenid Empire in the sixth century BC, recording substantial tribute levies and administrative satrapies. Alexander the Great's campaigns (329-327BC) and the subsequent Seleucid and Greco-Bactrian Kingdoms introduced Greek civic planning, stone fortifications, and coin-based market economies, exemplified by the Hellenistic city of Ai-Khanoum on the Oxus River [@Sanahuja2020Historiogr; @Francfort2020Quelques].
-
-From the second century BC, the migration of the Yuezhi confederation across the Syr Darya led to the foundation of the Kushan Empire (c. 30AD to 375AD). Under rulers such as Kanishka I, the Kushan realm linked Central Asian oasis trade with northern India, patronising Buddhism, expanding irrigation agriculture in northern Bactria (Termez, Dalverzin Tepe), and fostering Silk Road commerce [@Morris2021Economic; @Morris2023Economic]. Concurrently, the Kangju kingdom along the middle Syr Darya and the Wusun confederation in Semirechye developed extensive fortified agricultural settlements and pastoral ranges. In Chorasmia, massive mudbrick fortresses (such as Toprak-kala and Akchakhan-kala) guarded extensive canal networks fed by the lower Amu Darya [@BETTS2016Akchakhan]. Under these stable conditions, domain population expanded from 1,45M in 1000BC to 2,40M in 500BC, 3,60M at 1AD, and attained a classical peak of 3,75M around 200AD, before Hephthalite wars and late antique disruptions lowered numbers to 3,55M by 500AD.
+From the second century BC, Yuezhi migrations south across the Oxus culminated in the Kushan Empire (c. 30AD to 375AD), linking northern Bactrian towns such as Termez and Dalverzin Tepe with South Asia through Buddhist monastic patronage and long-distance caravan trade [@Morris2021Economicb; @Morris2023Political; @Peters2024Archaeolog]. Concurrently, the Kangju confederation fortified the middle Syr Darya, Wusun pastoralists occupied Semirechye, and Chorasmian rulers built dense mudbrick fortresses such as Toprak-kala and Akchakhan-kala along lower Amu Darya canals [@BETTS2016Akchakhan]. Population across the five-republic core rose from 1,45M in 1000BC to 2,20M in 500BC, 3,45M at 1AD and a classical peak of 3,75M around 200AD, before Hephthalite wars and late antique hydraulic shifts reduced numbers to 3,55M by 500AD.
 
 ## Mediaeval Turan, Agrarian Zenith and the Mongol Shock
 
-The mediaeval era (500AD to 1500AD) encompassed the Turkic migrations, the Islamic conquest of Transoxiana (*Mawara al-Nahr*), a flourishing scientific and commercial zenith, and the catastrophic devastation of the Mongol conquest [@Ilxomovna2026Reconstruc; @Sharipbayeva2026Geopolitic; @kyzy2025Religious; @Amlashi2025Consequenc].
+Between 500AD and 1500AD, Turkic steppe polities, Islamic urban expansion and the Mongol conquest produced the sharpest demographic cycle of the pre-modern era [@Ilxomovna2026Reconstruc; @Sharipbayeva2026Geopolitic; @kyzy2025Religious; @Amlashi2025Consequenc]. During the sixth and seventh centuries, the First and Western Turkic Khaganates established political seats in the Chuy valley (Suyab, Navekat) in partnership with Sogdian merchant communities whose networks spanned from Bukhara and Panjakent to northern China [@Knar2024Turkic; @Pardaev2019Design; @GnecchiRuscone2025Ancient; @Elemanova2025Channels]. Early eighth-century Arab campaigns under Qutayba ibn Muslim and the 751AD Battle of Talas consolidated Islamic administration across Transoxiana, transforming scribal and agrarian institutions [@Garosi2025Frontier; @MirMakhamad2023Food].
 
-During the sixth and seventh centuries, the First and Western Turkic Khaganates established nomadic imperial dominance over Central Asia, establishing administrative seats in the Chuy valley (Suyab, Navekat) while partnering with Sogdian merchant-diplomats who directed trans-Eurasian trade networks extending to Chang'an and Byzantium [@Knar2024Turkic; @Pardaev2019Design]. The Arab Muslim conquests initiated by Qutayba ibn Muslim in the early eighth century culminated in the decisive 751AD Battle of Talas, cementing Islamic cultural and religious hegemony over Transoxiana.
+Under the Samanid Dynasty (819AD to 999AD), Bukhara and Samarkand expanded beyond 100k inhabitants as centres of irrigation agriculture, craft production and scholarship [@Ilxomovna2026Reconstruc; @Gunduz2026Journey; @MirMakhamad2023Testing; @MirMakhamad2021Qarakhanid]. Subsequent Karakhanid and Seljuk patronage dotted the Chuy valley and Khorasan with caravanserais, minarets such as Burana and Kalyan, and urban quarters, raising Merv above 200k inhabitants [@Anon2024Buran; @Bosworth2007Historic]. Under the Khwarazmshah Empire, intense canal cultivation lifted the five-republic domain from 4,45M in 800AD to a mediaeval peak of 6,95M in 1219AD.
 
-Under the Samanid Dynasty (819AD to 999AD), Central Asia experienced an intellectual and economic Golden Age. Bukhara became a renowned imperial capital of over 100k inhabitants, rivalled by Samarkand, while scholars such as Ibn Sina (Avicenna) and al-Khwarizmi flourished [@Ilxomovna2026Reconstruc; @Gunduz2026Journey]. The subsequent Karakhanid Khaganate and Seljuk Empire expanded urban madrasas, caravanserais and brick architecture (exemplified by the Kalyan Minaret in Bukhara and the Burana Tower in the Chuy valley), with Merv expanding into one of the largest metropolises in the Islamic world (exceeding 200k people). Under the Khwarazmshah Empire in the early thirteenth century, intensive oasis irrigation and thriving urban networks carried domain population to a historic mediaeval peak of 6,95M in 1219AD.
-
-This prosperity was shattered between 1219AD and 1221AD by the catastrophic Mongol invasion led by Genghis Khan. Mongol siege operations systematically breached and levelled the great urban centres of Otrar, Samarkand, Bukhara, Gurganj (Kunya-Urgench), Merv, Balkh and Nishapur [@Sharipbayeva2026Geopolitic; @Stephen2012Deep]. Millions of urban inhabitants were slaughtered, conscripted or displaced, and critical irrigation canals, qanats and headworks were destroyed or silted up. The regional population collapsed by forty-four per cent to a trough of 3,90M in 1260AD.
-
-Slow demographic recovery under the Chagatai Ulus and the Golden Horde accelerated during the late fourteenth century under Timur (Tamerlane, reigned 1370-1405AD). Timur established Samarkand as imperial capital, forcibly transporting tens of thousands of skilled artisans, architects and scholars from conquered territories to construct monumental mosques, madrasas and mausoleums (such as the Bibi-Khanym Mosque and the Gur-e-Amir) [@Amlashi2025Consequenc; @Balabanlilar2007Lords; @Zali2022Necessity]. Under Timur's grandson Ulugh Beg, Samarkand flourished as a centre of astronomy and mathematics, while Herat served as a brilliant cultural capital under the later Timurids. By 1500AD, domain population recovered to 5,40M.
+That trajectory ended abruptly in 1219-1221AD, when Mongol armies under Genghis Khan besieged and sacked Otrar, Bukhara, Samarkand, Gurganj, Merv and Balkh [@Sharipbayeva2026Geopolitic; @Stephen2012Deep]. Mass slaughter, artisan deportation and the rupture of major canal headworks drove a 44% collapse to 3,90M by 1250AD. Gradual recovery under the Chagatai Ulus and Golden Horde accelerated under Timur (reigned 1370-1405AD), who concentrated deported craftsmen and revenues in Samarkand, Shahrisabz and Herat, restoring irrigation works and carrying population to 5,25M in 1450AD and 5,40M by 1500AD [@Amlashi2025Consequenc; @Akhmetkul2025History; @Balabanlilar2007Lords; @Laruelle2021Central; @Zali2022Necessity; @Nurullayeva2025Timurid; @Kholikova2023Impact].
 
 ## Early Modern Khanates, Kazakh Zhuzes and Pastoralist Resilience
 
-Between 1500AD and 1865AD, Central Asia divided into distinct sedentary and nomadic political entities: the Uzbek Khanates of Transoxiana and the Kazakh Khanate across the northern steppe [@Wang2026Russian; @Toraigyrov2026Topical; @Anarbaeva2025Socio; @Karassayev2025History; @Razdykov2019Appearance].
+Between 1500AD and 1865AD, political authority divided between sedentary Uzbek dynasties in Transoxiana and the nomadic Kazakh Khanate across the northern steppe [@Wang2026Russian; @Toraigyrov2026Topical; @Anarbaeva2025Socio; @Karassayev2025History; @Razdykov2019Appearance]. Following Muhammad Shaybani Khan's conquest of Transoxiana in 1500AD, sedentary Central Asia consolidated into three states: the Emirate of Bukhara, the Khanate of Khiva in Chorasmia and the Khanate of Kokand in the Ferghana valley [@Wang2026Russian; @Anarbaeva2025Socio; @Anon2016Visions; @Gafurova2026Waqf]. Each maintained dense oasis agriculture along snow-fed canals and caravan links with Russia, Iran, India and Qing Xinjiang.
 
-In Transoxiana, Muhammad Shaybani Khan led nomadic Uzbek tribes southwards from the Desht-i Qipchaq, displacing the Timurids and founding the Shaybanid dynasty in 1500AD. Over subsequent centuries, sedentary Central Asia organized into three independent monarchies: the Khanate (later Emirate) of Bukhara, the Khanate of Khiva (Chorasmia), and the Khanate of Kokand in the fertile Ferghana valley [@Wang2026Russian; @Anarbaeva2025Socio]. These states maintained extensive irrigated agriculture dependent on snow-fed river networks, supported renowned Islamic scholarly institutions, and engaged in active overland caravan trade with Russia, Persia, Mughal India and Qing China.
-
-Concurrently across the Eurasian steppe, Janibek and Kerei founded the Kazakh Khanate in the late fifteenth century, establishing an enduring pastoralist state organized into three confederations: the Senior Zhuz (*Uly Zhuz*) in Semirechye and southern Kazakhstan, the Middle Zhuz (*Orta Zhuz*) across central, northern and eastern steppes, and the Junior Zhuz (*Kishi Zhuz*) in the western Caspian-Aral basin [@Karassayev2025History; @Razdykov2019Appearance]. During the early eighteenth century, the devastating invasions of the Oirat Dzungar Khanate culminated in the catastrophic 1723-1730AD retreat known as the *Aqtaban Shubyryndy* (Barefooted Flight), causing severe famine mortality, livestock destruction and territorial displacement that lowered population to 6,80M in 1730.
-
-Following the defeat of the Dzungars by the Qing Empire in the 1750s and the charismatic leadership of Ablai Khan, Kazakh pastoralists reoccupied seasonal grazing lands. Agricultural expansion in the Ferghana valley under the Kokand Khanate and canal reclamation in Khiva lifted domain numbers to 8,0M in 1800AD and 9,15M by 1865AD.
+Across the northern steppe, Janibek and Kerei established the Kazakh Khanate, organised into the Senior Zhuz (*Uly Zhuz*) in Semirechye, the Middle Zhuz (*Orta Zhuz*) across central and northern Kazakhstan, and the Junior Zhuz (*Kishi Zhuz*) in the Aral-Caspian lowlands [@Karassayev2025History; @Razdykov2019Appearance; @Wang2023Chromosome]. In the early eighteenth century, Oirat Dzungar invasions culminated in the 1723-1730AD flight known as *Aqtaban Shubyryndy*, causing severe herd losses and famine mortality that depressed Kazakh Zhuz numbers to roughly 1,04M in 1730AD and checked regional growth. After Qing defeat of the Dzungars in the 1750s and Kazakh consolidation under Ablai Khan, canal expansion in Ferghana and Khiva lifted aggregate population to 7,35M in 1800AD and 9,15M by 1865AD.
 
 ## Imperial Russian Expansion and Early Statistical Surveys
 
-The Russian conquest of Central Asia between 1865AD and 1885AD integrated the region into the imperial economic and administrative apparatus [@Morrison2024Russian; @Rakhmatillaev2023Ethnic; @Chokobaeva2017Frontiers; @Battis2016Aleksandr].
+Russian military expansion between 1865AD and 1885AD brought Central Asia under imperial fiscal and statistical administration [@Morrison2024Russian; @Morrison2009Russian; @Rakhmatillaev2023Ethnic; @Chokobaeva2017Frontiers; @Battis2016Aleksandr]. Following the capture of Tashkent (1865), Samarkand (1868) and Kokand (1876), St Petersburg created the Turkestan Governor-Generalship while reducing Bukhara and Khiva to protectorates, administering the northern steppe through Akmolinsk, Semipalatinsk, Turgay and Uralsk Oblasts under the Steppe Governor-Generalship [@Morrison2024Russian; @Lysenko2015Results]. Railway construction along the Trans-Caspian (1899) and Orenburg-Tashkent (1906) lines spurred cotton monoculture in Ferghana while Slavic peasant resettlement in northern Kazakhstan and Semirechye displaced Kazakh and Kyrgyz seasonal pastures [@Morrison2014Peasant; @Chokobaeva2017Frontiers; @Hallez2025Introducin; @Vasilyev2023Shelter].
 
-Under Generals Chernyaev, Romanovsky and Kaufmann, Russian imperial forces captured Tashkent in 1865, Samarkand in 1868, and Kokand in 1876, establishing the Governor-Generalship of Turkestan and reducing the Emirate of Bukhara and the Khanate of Khiva to tsarist protectorates [@Morrison2024Russian]. Across the northern steppe, the Steppe Governor-Generalship administered Akmolinsk, Semipalatinsk, Turgay and Uralsk Oblasts.
-
-Russian rule stimulated cotton monoculture through railway construction, notably the Trans-Caspian Railway (linking Krasnovodsk to Samarkand and Tashkent by 1899) and the Orenburg-Tashkent Railway completed in 1906. Concurrently, imperial resettlement policies directed hundreds of thousands of Slavic peasant colonists into northern Kazakhstan and Semirechye, expropriating seasonal Kazakh and Kyrgyz pastoralist grazing lands and sparking deep demographic and ecological friction [@Chokobaeva2017Frontiers; @Hallez2025Introducin].
-
-The 28 January 1897 All-Russian Imperial Census provided the first comprehensive, scientific enumeration of Central Asian population, recording 11,19M inhabitants across the region (Turkestan Governor-Generalship 5,28M, Steppe Krai 3,44M, and protectorates Bukhara and Khiva 2,47M) [@Morrison2024Russian; @Rakhmatillaev2023Ethnic]. Continued natural increase and immigration carried population to 14,20M by 1915AD, before the introduction of imperial military labour conscription sparked the widespread Central Asian revolt of 1916, which resulted in violent clashes, flight across the border into Xinjiang, and significant excess mortality [@Morrison2024Russian; @Chokobaeva2017Frontiers].
+The 28 January 1897 All-Russian Imperial Census recorded 11,19M inhabitants across Central Asia (5,28M in Turkestan, 3,44M in the Steppe Krai and 2,47M estimated in Bukhara and Khiva) [@Morrison2024Russian; @Rakhmatillaev2023Ethnic]. Sustained natural increase and Slavic immigration carried population to 14,11M by 1916, when wartime labour conscription ignited the 1916 Central Asian uprising, inflicting heavy mortality and triggering mass flight into Xinjiang [@Morrison2024Russian; @Chokobaeva2017Frontiers].
 
 ## Soviet Transformation, Famine Crises and Demographic Growth
 
-The twentieth century brought sweeping ideological, territorial and demographic transformations across Central Asia [@TEGIN2026Soviet; @Khudayarov2026Formation; @Omarova2026Formation; @Zhanymkhan2025Ethnodemog; @Anon2026Demographi; @Lovett2022Fate].
+Revolution, civil war and state-led economic restructuring reshaped twentieth-century Central Asian demography [@TEGIN2026Soviet; @Khudayarov2026Formation; @Omarova2026Formation; @Zhanymkhan2025Ethnodemog; @Anon2026Demographi; @Lovett2022Fate]. The 1917-1921 Civil War, the 1919-1922 Turkestan and steppe famines, and the protracted Basmachi insurgency depressed population to 12,29M in 1920 before partial recovery to 13,68M in the 1926 All-Union Census [@Buttino1990Economic; @Ustagaliyev2023First; @TEGIN2026Soviet]. Meanwhile, the 1924 national-territorial delimitation dissolved Turkestan, Bukhara and Khorezm into the Uzbek, Turkmen, Tajik (union republic 1929), Kazakh (1936) and Kirghiz (1936) Soviet Socialist Republics [@Khudayarov2026Formation; @Anon2026Yilgi; @Azarm2025Turkism; @Anon2014Soviet; @Pasilov2012National].
 
-Following the 1917 Bolshevik Revolution, the Russian Civil War and the 1919-1921 Turkestan famine caused severe casualties and economic collapse. The Basmachi resistance movement continued guerrilla warfare against Soviet forces across the Ferghana valley, eastern Bukhara and the Karakum desert through the late 1920s [@TEGIN2026Soviet]. In 1924, the Soviet government implemented the national-territorial delimitation of Central Asia, dissolving the Turkestan Autonomous Soviet Socialist Republic, the Bukharan People's Soviet Republic and the Khorezm People's Soviet Republic to create modern national union republics: the Uzbek SSR, Turkmen SSR, Tajik SSR (union republic in 1929), Kazakh SSR (union republic in 1936), and Kirghiz SSR (union republic in 1936) [@Khudayarov2026Formation; @Anon2026Yilgi].
+Between 1928 and 1933, forced collectivisation and coercive sedentarisation of Kazakh nomads precipitated the catastrophic famine of 1931-1933 (*Asharshylyk*) [@Zhanymkhan2025Ethnodemog; @Kaipbayeva2025Famine; @Atantayeva2025Protest; @Zhumatay2025Famine; @Ismailzade2025; @Pianciola2016Towards]. More than 1,5M Kazakhs perished from starvation and typhus, over 600k fled across borders, and 80% of steppe livestock perished, driving the regional total down from 13,68M in 1926 to 12,85M in 1933. Subsequent recovery, wartime industrial evacuation and forced deportations of over 170k Koreans alongside Volga Germans, Crimean Tatars, Chechens and Ingush carried domain population to 16,63M in 1939 and 16,95M in 1945 [@Siegelbaum2026Migration; @Serceoglu2026Reflection; @Rowland1997Regional; @Anon2021Transforma].
 
-Between 1928 and 1933, forced collectivisation of agriculture and coercive sedentarisation of nomadic pastoralists under Filipp Goloshchyokin provoked the catastrophic Kazakh famine of 1931-1933 (*Asharshylyk*) [@Zhanymkhan2025Ethnodemog; @Kaipbayeva2025Famine]. Over 1,5M Kazakhs died from starvation and epidemic typhus, representing over one third of the entire ethnic Kazakh population, while more than 600k fled into neighbouring Soviet republics, China, Afghanistan and Iran. Over eighty per cent of all livestock herds were liquidated. Domain population dropped from 13,95M in 1926 to a trough of 12,85M in 1933 before recovery resumed.
+In the post-war decades, the Virgin Lands campaign (*Tselina*, 1954-1960) brought hundreds of thousands of Slavic agricultural settlers to northern Kazakhstan, temporarily making ethnic Kazakhs a minority in their republic [@Anon2026Demographi; @Lysenko2025Regional; @Dudoignon2021Holy]. Across the southern republics, massive canal projects such as the 1.300 km Karakum Canal expanded irrigated cotton cultivation alongside sustained high indigenous fertility exceeding five to six children per woman into the 1970s [@Lovett2022Fate; @Didovets2026Towards; @Spoorenberg2017Onset; @Anchita2021Health]. Total five-republic population expanded from 23,01M in 1959 to 32,96M in 1970, 40,16M in 1979, 49,38M in 1989 and 50,95M by 1991 [@Kumo2021Evolution; @Murray2018Population; @Nourzhanov2013Tajikistan; @Roberts2016Elites].
 
-During the late 1930s and the Great Patriotic War (1941-1945), Central Asia served as a primary destination for deported nationalities (including over 170k Soviet Koreans from the Russian Far East in 1937, hundreds of thousands of Volga Germans, Crimean Tatars, Chechens and Ingush) and evacuated industrial enterprises [@Siegelbaum2026Migration; @Serceoglu2026Reflection]. Total population reached 16,95M by 1945.
+## Post-Soviet Realignment, Urbanisation and Metropolitan Hierarchies
 
-In the post-war era, Nikita Khrushchev launched the Virgin Lands campaign (*Tselina*, 1954-1960), ploughing up millions of hectares of steppe in northern Kazakhstan and attracting hundreds of thousands of Slavic settlers, making ethnic Kazakhs a numerical minority within their own republic until the late 1980s [@Anon2026Demographi; @Lysenko2025Regional]. In the southern republics, massive expansion of irrigated cotton agriculture—facilitated by massive civil engineering works like the 1.300 km Karakum Canal—supported rapid rural natural increase. Indigenous Central Asian fertility rates remained among the highest in the USSR, exceeding five to six children per woman through the 1970s [@Lovett2022Fate; @Didovets2026Towards]. Total domain population expanded from 16,95M in 1945 to 23,01M in 1959, 32,80M in 1970, 39,94M in 1979, and 50,94M at the final all-Union census of 1989-1991.
-
-## Post-Soviet Realignment, Urbanisation and Megalopolitan Hierarchies
-
-The dissolution of the Soviet Union in December 1991 inaugurated the contemporary era of independent statehood for Kazakhstan, Uzbekistan, Turkmenistan, Kyrgyzstan and Tajikistan (Figure \ref{fig:urban-hierarchy}) [@Anon2026Interethni; @Mukhamejan2026Long; @Miazin2025Developmen; @Sheriyazdanov2025Main; @Makhanov2025Post; @Golunov2025Central].
+Independence in December 1991 ushered in divergent national demographic trajectories across the five post-Soviet republics (Figure \ref{fig:urban-hierarchy}; Table \ref{tab:urban-hierarchy}) [@Anon2026Interethni; @Mukhamejan2026Long; @Miazin2025Developmen; @Sheriyazdanov2025Main; @Makhanov2025Post; @Golunov2025Central; @Batsaikhan2017Central].
 
 ```{r fig-urban, results='asis'}
 viscount_figure(
   "figures/fig4_saray_urban_hierarchy.png",
-  "Contemporary Central Asian urban rank-size distribution and leading cities led by Tashkent, Almaty, Astana, Bishkek, Shymkent, Dushanbe and Ashgabat.",
+  "Contemporary Central Asian urban rank-size curve (n=3.589 towns; Zipf alpha = 1,39, R2 = 0,98) and leading cities across Kazakhstan, Uzbekistan, Kyrgyzstan, Tajikistan and Turkmenistan.",
   "fig:urban-hierarchy"
 )
 ```
 
-The post-Soviet transition produced divergent demographic trajectories:
+In Kazakhstan, post-1991 emigration of over two million Russians, Ukrainians and Germans reduced population from 16,50M in 1991 to 14,90M in 2000 [@Nikolaeva2024Changes; @Anon2026Interethni; @Sushchiy2021Russian; @Anon2021Main; @Guillot2011Understand]. Hydrocarbon expansion, ethnic Kazakh repatriation (*qandastar*) and rebounding urban fertility lifted population back to 20,22M by 2025 [@Aubakirova2024Regional; @Zhumashbekova2023Assessment; @Tukumov2024Societal]. Following the 1997 transfer of the capital from Almaty to Akmola (Astana), Astana expanded from 280k to 1,64M by 2025 alongside Almaty (2,35M) and Shymkent (1,29M) [@Omarova2026Formation; @Makhanov2025Post]. In Uzbekistan, steady natural increase carried totals from 20,70M in 1991 to 37,47M in 2025, anchored by Tashkent (3,11M) and dense secondary cities across the Ferghana valley (Namangan 713k, Andijan 492k) and Zarafshan basin (Samarkand 596k) [@Mukhamejan2026Long; @Rakhmatillaev2023Ethnic; @Seitz2020Free; @Miles2015Uzbekistan; @Kurbanova2024Demographi].
 
-In Kazakhstan, the 1990s witnessed the mass emigration of over two million ethnic Russians, Ukrainians and Volga Germans, causing total population to contract from 16,5M in 1991 to 14,9M in 2001 [@Nikolaeva2024Changes; @Anon2026Interethni]. Following oil and mineral economic expansion, state-sponsored repatriation of ethnic Kazakhs from abroad (*qandastar*), and rising indigenous birth rates, population rebounded rapidly to 20,22M by 2025. In 1997, the national capital was relocated from Almaty to Akmola (renamed Astana), driving rapid urban expansion from 280k in 1997 to 1,64M in 2025, alongside Almaty (2,35M) and Shymkent (1,29M) [@Omarova2026Formation; @Makhanov2025Post].
-
-In Uzbekistan, sustained natural increase propelled population from 20,7M in 1991 to 37,47M by 2025, cementing Uzbekistan as the most populous country in Central Asia [@Mukhamejan2026Long; @Rakhmatillaev2023Ethnic]. Tashkent solidified its position as the largest metropolis in Central Asia, expanding to 3,11M inhabitants, complemented by densely populated secondary urban centres across the Ferghana valley (Namangan 713k, Andijan 492k) and ancient Silk Road oases (Samarkand 596k).
-
-In Tajikistan, the devastating 1992-1997 Civil War caused over fifty thousand deaths and displaced over one million citizens, but subsequent high fertility carried population from 5,36M in 1991 to 10,44M in 2025, with capital Dushanbe reaching 1,27M [@Yormirzoev2025Economy]. Large proportions of the adult male labour force engage in seasonal labour migration to the Russian Federation [@Somerlikova2025Causes].
-
-In Kyrgyzstan, political transitions and labour migration accompanied population growth from 4,42M in 1991 to 7,15M in 2025, with Bishkek growing to 1,32M and ancient Osh reaching 474k [@Kokaisl2026Tsarist; @Sheriyazdanov2025Main]. In Turkmenistan, post-Soviet development centered on energy exports and state-directed construction in capital Ashgabat (reaching 1,07M), carrying national population to 7,40M in 2025. Combined Central Asian population reached 82,67M in 2025.
+In Tajikistan, the 1992-1997 Civil War claimed over 50k lives and displaced over 1M residents, yet high post-war fertility lifted population from 5,36M in 1991 to 10,44M in 2025, with Dushanbe reaching 1,27M despite heavy seasonal labour migration to Russia [@Yormirzoev2025Economy; @Clifford2010Civil; @OBrien2019Long; @Somerlikova2025Causes; @Bleuer2012State]. Kyrgyzstan grew from 4,42M in 1991 to 7,15M in 2025, with Bishkek at 1,32M and Osh at 474k [@Kokaisl2026Tsarist; @Avdeev2021Features], while Turkmenistan reached 7,06M in its 2022 census (projected to 7,40M in 2025) with Ashgabat at 1,07M [@Group2021Demographi; @Petrick2021Post]. Combined population across the five republics reached 82,67M in 2025 (Table \ref{tab:macro-benchmarks}).
 
 ```{r tbl-urban-hierarchy, results='asis'}
 df_urban <- data.frame(
@@ -443,7 +417,7 @@ df_urban <- data.frame(
 )
 viscount_table(
   df_urban,
-  "Top fifteen urban agglomerations in Project SARAY detailing administrative jurisdiction, 2020 and 2025 populations, and historical significance.",
+  "Top fifteen urban agglomerations across the five Central Asian republics detailing jurisdiction, 2020 and 2025 populations and historical function.",
   c("Rank", "Agglomeration", "Administrative Region", "2020 Pop.", "2025 Pop.", "Historical Heritage and Function"),
   list(label = "tab:urban-hierarchy", font_size = "scriptsize")
 )
@@ -468,34 +442,34 @@ df_bench <- data.frame(
     "Eve of Russian Imperial Conquest",
     "First All-Russian Imperial Census Benchmark",
     "Late Imperial Zenith on Eve of 1916 Uprising",
-    "Post-Civil War and Basmachi Pacification",
+    "Post-Civil War All-Union Census",
     "Collectivisation and Kazakh Famine Mortality Trough",
-    "Eve of the Great Patriotic War",
+    "Pre-War All-Union Census",
     "Post-War Reconstruction and Virgin Lands Expansion",
     "High Soviet Demographic Expansion",
     "Dissolution of the Soviet Union",
     "Post-Soviet Emigration Trough in Kazakhstan",
-    "Contemporary Central Asian Demographic Boom"
+    "Contemporary Central Asian Expansion"
   ),
   Benchmark_Year = c(
-    "10000BC", "4000BC", "2000BC", "1000BC", "500BC", "200AD", "500AD", "800AD", "1219AD", "1260AD",
-    "1450AD", "1500AD", "1730AD", "1865AD", "1897AD", "1915AD", "1926AD", "1933AD", "1940AD", "1959AD",
+    "10000BC", "4000BC", "2000BC", "1000BC", "500BC", "200AD", "500AD", "800AD", "1219AD", "1250AD",
+    "1450AD", "1500AD", "1730AD", "1865AD", "1897AD", "1916AD", "1926AD", "1933AD", "1939AD", "1959AD",
     "1979AD", "1991AD", "2000AD", "2025AD"
   ),
   Sedentary_Oases = c(
-    "25k", "120k", "480k", "980k", "1,65M", "2,60M", "2,45M", "3,40M", "5,15M", "2,80M",
-    "3,85M", "3,95M", "5,10M", "6,65M", "7,75M", "9,80M", "9,60M", "9,55M", "11,80M", "15,80M",
-    "28,10M", "34,44M", "40,30M", "62,45M"
+    "25k", "230k", "660k", "980k", "1,50M", "2,60M", "2,45M", "3,15M", "5,15M", "2,80M",
+    "3,90M", "3,95M", "5,10M", "6,65M", "7,75M", "9,75M", "9,50M", "9,55M", "12,05M", "15,80M",
+    "28,32M", "34,44M", "40,30M", "62,45M"
   ),
   Steppe_Pastoral = c(
-    "15k", "60k", "240k", "470k", "750k", "1,15M", "1,10M", "1,40M", "1,80M", "1,10M",
-    "1,35M", "1,45M", "1,70M", "2,50M", "3,44M", "4,40M", "4,20M", "3,30M", "4,50M", "7,21M",
+    "15k", "110k", "320k", "470k", "700k", "1,15M", "1,10M", "1,30M", "1,80M", "1,10M",
+    "1,35M", "1,45M", "1,04M", "2,50M", "3,44M", "4,36M", "4,18M", "3,30M", "4,58M", "7,21M",
     "11,84M", "16,51M", "14,90M", "20,22M"
   ),
   Combined_Total = c(
-    "40k", "180k", "720k", "1,45M", "2,40M", "3,75M", "3,55M", "4,80M", "6,95M", "3,90M",
-    "5,20M", "5,40M", "6,80M", "9,15M", "11,19M", "14,20M", "13,80M", "12,85M", "16,30M", "23,01M",
-    "39,94M", "50,95M", "55,20M", "82,67M"
+    "40k", "340k", "980k", "1,45M", "2,20M", "3,75M", "3,55M", "4,45M", "6,95M", "3,90M",
+    "5,25M", "5,40M", "6,14M", "9,15M", "11,19M", "14,11M", "13,68M", "12,85M", "16,63M", "23,01M",
+    "40,16M", "50,95M", "55,20M", "82,67M"
   ),
   Demographic_Core = c(
     "Foothill springs and riverine forager camps",
@@ -507,39 +481,39 @@ df_bench <- data.frame(
     "Zarafshan oasis, Chuy valley, ancient Chorasmian delta canals",
     "Sogdian city-states, Chuy trading towns, early Islamic centres",
     "High mediaeval oases of Bukhara, Samarkand, Merv, Gurganj",
-    "Surviving rural refuges following catastrophic Mongol urban siege sack",
+    "Surviving rural refuges following Mongol urban siege destruction",
     "Timurid Samarkand, Shahrisabz, Herat, Zarafshan irrigation revival",
     "Shaybanid Transoxiana oases and Kazakh Zhuz seasonal pastures",
-    "Ferghana valley refuges and surviving Kazakh pastoralist winter quarters",
+    "Ferghana valley refuges and surviving Kazakh winter quarters",
     "Bukhara, Kokand, Khiva oasis networks and recovered Kazakh steppe",
     "Turkestan Governor-Generalship oases and Steppe Krai peasant districts",
     "Tashkent commercial axis, Ferghana cotton belt, Irtysh settlements",
     "Post-civil war reclaimed oasis canals and Kazakh nomadic winter camps",
-    "Irrigated southern oasis refuges following catastrophic Kazakh famine",
-    "Evacuated industrial centres, Ferghana valley, Tashkent core",
+    "Irrigated southern oasis refuges following Kazakh collectivisation famine",
+    "Pre-war industrialising centres, Ferghana valley, Tashkent core",
     "Virgin Lands northern Kazakh grain belt and southern cotton oases",
-    "Ferghana valley megalopolis, Tashkent, Almaty, Chuy basin",
+    "Ferghana valley, Tashkent, Almaty and Chuy basin urban belt",
     "Independent republican capitals and dense Ferghana agrarian basin",
     "Uzbek and Tajik high fertility oases offsetting northern Slavic emigration",
-    "Tashkent, Almaty, Astana, Ferghana corridor and Shymkent megalopolis"
+    "Tashkent, Almaty, Astana, Ferghana corridor and Shymkent metropolitan belt"
   ),
   stringsAsFactors = FALSE
 )
 viscount_table(
   df_bench,
-  "Long-run population benchmarks across Central Asia from 10000BC to 2025AD illustrating historical trajectories, dynastic peaks and modern census counts.",
+  "Long-run population benchmarks across the five Central Asian republics from 10000BC to 2025AD showing historical trajectories, dynastic peaks and modern census counts.",
   c("Historical Epoch", "Year", "Sedentary Oases", "Steppe Pastoral", "Combined Total", "Demographic Gravity Core"),
   list(label = "tab:macro-benchmarks", font_size = "scriptsize")
 )
 ```
 
-# Discussion
+## Afghan Plateau and Bactrian Corridor Integration
+
+Extending SARAY across the Hindu Kush via four dedicated Afghan chapters integrates 49 sub-regions and 4.149 settlement records into the same 5-arcminute HydroBASINS kriging mask [@Barfield2012Centraliza; @Bosworth2007Historic]. Across ancient Bactria and Arachosia, population expanded from 60,6k in 10000BC to 411k in 4000BC and 786k in 2000BC, reaching a classical Kushan-Sasanian peak of 3,04M in 200AD before settling near 2,50M in 632AD [@Fariello2024Battriana; @REZAEI2024Bronze]. Mediaeval eastern Khorasan climbed to 3,92M around 1150AD under Ghaznavid and Ghurid rule, fell to 2,35M in the post-Mongol trough of 1350AD, and recovered to 2,93M in 1500AD and 3,25M at the foundation of the Durrani Empire in 1747AD [@Dzhandosova2023Reign; @Gill2026Struggle]. Consolidation under Barakzai rulers lifted totals to 6,28M by 1919AD [@Kakar1968Consolidat; @Lally2020Landscape; @Fuoli2017Colonialis; @Fitzhardinge1968Establishm]. Following the 1979 national census (13,18M), prolonged conflict and refugee displacement reshaped provincial distributions, yet sustained fertility carried total population across the 34 Afghan provinces to 22,23M in 2006 and 31,08M in 2020 [@Wafayezada2025Demographi; @Abbasi2024Displaceme; @Hakeemi2026Migration; @Hugo2019Patterns; @StephanEmmrich2018Mobilities]. Combining the five Central Asian republics with Afghanistan places the full 13-module SARAY territory above 110M inhabitants in the 2020s.
 
 ## Comparison with Global Baselines
 
-Contrasting Project SARAY against earlier global reconstructions—notably the History Database of the Global Environment (HYDE 3.1 and HYDE 3.2) [@KleinGoldewijk2017], Angus Maddison's historical accounts [@Maddison2001], and Colin McEvedy and Richard Jones's atlas [@McEvedyJones1978]—reveals major methodological and empirical divergences.
-
-Table \ref{tab:global-comparison} contrasts Project SARAY macro totals against these three global compilations across key historical benchmarks from 1000BC to 1950AD.
+Contrasting SARAY against global reconstructions, notably HYDE 3.2 [@KleinGoldewijk2017], Angus Maddison's historical series [@Maddison2001] and Colin McEvedy and Richard Jones's atlas [@McEvedyJones1978], reveals major differences across the five Central Asian republics (Table \ref{tab:global-comparison}).
 
 ```{r tbl-global-comparison, results='asis'}
 df_comp <- data.frame(
@@ -547,59 +521,53 @@ df_comp <- data.frame(
     "1000BC (Bronze to Iron Age Transition)",
     "1AD (Classical Kushan and Kangju Statehood)",
     "1200AD (High Mediaeval Khwarazmian Apex)",
-    "1260AD (Post-Mongol Invasion Mortality Trough)",
+    "1250AD (Post-Mongol Invasion Mortality Trough)",
     "1500AD (Timurid to Early Uzbek Transition)",
     "1865AD (Eve of Imperial Russian Conquest)",
     "1950AD (Post-War Soviet Reconstruction Baseline)"
   ),
-  SARAY_Total = c("1,45M", "3,60M", "6,95M", "3,90M", "5,40M", "9,15M", "17,80M"),
+  SARAY_Total = c("1,45M", "3,45M", "6,85M", "3,90M", "5,40M", "9,15M", "17,80M"),
   HYDE_32 = c("480k", "1,80M", "3,50M", "3,20M", "3,80M", "6,80M", "17,20M"),
   Maddison = c("-", "1,50M", "3,00M", "2,80M", "3,50M", "6,50M", "17,50M"),
   McEvedy_Jones = c("500k", "2,00M", "4,00M", "3,00M", "4,25M", "7,50M", "17,50M"),
   Methodological_Divergence = c(
-    "SARAY integrates BMAC, Sintashta and Andronovo registries across 37.060 archaeological records.",
-    "SARAY incorporates Kushan, Kangju and Chorasmian oasis cadastres and extensive irrigation networks.",
+    "SARAY integrates BMAC, Sintashta and Andronovo site registries across 27.802 domestic loci.",
+    "SARAY incorporates Kushan, Kangju and Chorasmian oasis cadastres and canal systems.",
     "SARAY documents high mediaeval agrarian carrying capacity across Samanid and Khwarazmian oases.",
-    "SARAY captures the full demographic shock of the Mongol invasion (-44% collapse in urban centres).",
-    "SARAY traces Timurid urban recovery in Samarkand and Herat and early Shaybanid Uzbek consolidation.",
-    "SARAY integrates pre-conquest fiscal registers from Bukhara, Khiva and Kokand with Zhuz genealogies.",
+    "SARAY captures the 44% demographic drop following Mongol sieges and canal destruction.",
+    "SARAY traces Timurid urban recovery in Samarkand and Herat and Shaybanid consolidation.",
+    "SARAY integrates pre-conquest fiscal registers from Bukhara, Khiva and Kokand with Zhuz tallies.",
     "SARAY harmonises Soviet census series accounting for 1931-1933 famine mortality and deportations."
   ),
   stringsAsFactors = FALSE
 )
 viscount_table(
   df_comp,
-  "Comparison of Project SARAY macro population totals against global historical baselines (HYDE 3.2, Maddison and McEvedy and Jones) from 1000BC to 1950AD.",
+  "Comparison of SARAY five-republic totals against global historical baselines (HYDE 3.2, Maddison and McEvedy and Jones) from 1000BC to 1950AD.",
   c("Benchmark Horizon", "SARAY Total", "HYDE 3.2", "Maddison (2001)", "McEvedy and Jones (1978)", "Methodological Distinction"),
   list(label = "tab:global-comparison", font_size = "footnotesize")
 )
 ```
 
-Three structural differences distinguish SARAY from earlier global syntheses:
+Three structural differences separate SARAY from earlier global syntheses. First, regarding the amplitude of dynastic expansion and conquest shocks, global compilations apply smooth curves between distant benchmarks, dampening historical swings. In 1200AD, global syntheses assign only 3,0M to 4,0M to the five republics, whereas SARAY estimates 6,85M (6,95M in 1219AD) from Samanid, Karakhanid and Khwarazmian hydraulic and urban evidence [@Ilxomovna2026Reconstruc; @Sharipbayeva2026Geopolitic]. Similarly, global series show mild stagnation around 1250AD, whereas SARAY captures the 44% collapse to 3,90M after the destruction of Otrar, Gurganj, Samarkand and Merv [@Stephen2012Deep; @Amlashi2025Consequenc].
 
-First, **amplitude of nomadic-sedentary statehood and conquest cycles**: Global compilations such as HYDE and Maddison apply monotonic or smoothed demographic curves between widely separated benchmark years, dampening the real amplitude of dynastic expansions and catastrophic transition collapses. In 1200AD, global compilations estimate only 3,0M to 4,0M across Central Asia; SARAY establishes 6,95M, documenting the extensive hydraulic canal infrastructure and dense urban networks of the Khwarazmshah Empire, Samanid Transoxiana and Seljuk Merv [@Ilxomovna2026Reconstruc; @Sharipbayeva2026Geopolitic]. In 1260AD, global models overlook the depth of the Mongol conquest shock, assuming a minor dip or stagnation; SARAY demonstrates a forty-four per cent demographic collapse to 3,90M, reflecting the systematic destruction of Otrar, Gurganj, Samarkand and Merv, deliberate canal demolition, and widespread displacement [@Stephen2012Deep; @Amlashi2025Consequenc].
+Second, regarding spatial allocation and terrain constraints, top-down models project modern land cover, roads and cities backwards, placing substantial populations across open Karakum and Kyzylkum dune fields or dry palaeo-channels. By anchoring rural weights in non-stationary Matérn kriging of 27.802 archaeological site loci, SARAY keeps Bronze Age populations along the Murghab and Kopet Dag piedmont, classical populations in Kushan Bactria and Kangju Syr Darya oases, and mediaeval farmers inside active Zarafshan and Ferghana irrigation belts.
 
-Second, **spatial distribution and terrain constraints**: Top-down downscaling models rely on modern land-cover, road network and city distributions to disaggregate historical population, creating pervasive backward-projection bias. In HYDE 3.2, substantial populations appear in the open Kyzylkum and Karakum sands or along dry paleochannels that were abandoned millennia ago. SARAY's non-stationary Matérn kriging substrata anchor population to verified archaeological and epigraphic find-spots, keeping Bronze Age settlement concentrated along the Murghab delta and Kopet Dag piedmont, Classical settlement focused on Kushan Bactria and Kangju Syr Darya canals, and mediaeval settlement tightly bound to active Zarafshan and Ferghana irrigation networks, while suppressing uninhabitable desert wastelands.
+Third, regarding settlement granularity and urban continuity, global urban tables apply high population cutoffs such as 20k or 40k inhabitants, omitting fortified oasis towns, caravanserais, winter quarters (*kstau*) and postal stations. Tracking 21.512 settlement records with continuous trajectories eliminates artificial step jumps when smaller towns cross modern reporting thresholds.
 
-Third, **settlement granularity and urban continuity**: Global urban databases adopted arbitrary city thresholds (such as 20k or 40k inhabitants), omitting the thousands of fortified oasis towns, caravanserais, winter quarters (*kstau*), and post stations that formed the backbone of Central Asian urbanism. By compiling 13.703 settlements with continuous trajectories from each chapter's gazetteer archive, SARAY eliminates the artificial twentieth-century urban step discontinuities that occur when small regional towns enter tabular compilations for the first time.
+# Limitations
 
-## Methodological Limitations
+Four methodological caveats govern interpretation of SARAY outputs. First, archaeological survey intensity varies across ecological zones and national borders. Field coverage is dense across piedmont oasis corridors in southern Turkmenistan, Uzbekistan and Tajikistan surveyed by CAAL and Soviet expeditions, whereas survey intensity is much sparser across central Kazakhstan's semi-desert plateaus (Ulytau, Betpak-Dala), the high Pamirs and conflict-affected provinces of Afghanistan. Although HydroBASINS Level 6 catchments and biophysical covariates moderate survey gradients, residual taphonomic bias remains.
 
-Four primary methodological limitations should be considered when utilizing Project SARAY outputs:
+Second, pre-modern fiscal and court records differ in enumeration criteria across regimes. Converting registered hearths (*tütün*), plow-land shares (*tanap*) and nomadic *kibitkas* into de facto inhabitants requires estimating household multipliers and unregistered groups such as clergy, military retainers and women. Confidence intervals accordingly widen during turbulent transitions such as the eighteenth-century Dzungar invasions or nineteenth-century Afghan dynastic wars.
 
-First, archaeological sampling intensity varies across ecological zones and political boundaries. Survey coverage is dense along the well-investigated piedmont irrigation zones of southern Turkmenistan, Uzbekistan and Tajikistan (extensively surveyed by CAAL, Soviet expeditions, and international missions), whereas archaeological survey density is considerably sparser across the remote semi-desert plateaus of central Kazakhstan (Ulytau, Betpak-Dala) and the high Pamir cordilleras. While the use of HydroBASINS Level 6 catchments, biophysical covariates and Poisson-Gamma shrinkage damps these survey gradients, residual taphonomic disparities remain.
+Third, early twentieth-century crises complicate intercensal reconstruction. The 1916 revolt, Civil War and 1931-1933 Kazakh collectivisation famine produced unrecorded excess mortality and cross-border flight into Xinjiang, Afghanistan and Iran, requiring triangulation across the 1926, 1937 and 1939 censuses and archival mortality reports.
 
-Second, pre-modern fiscal and court records vary in recording criteria across regimes. The conversion of registered hearths (*tütün*), plow-land units (*tanap*), and nomadic kibitkas into total de facto population requires estimating household dependency ratios, unregistered dependents, and female omissions. Although SARAY follows established standards calibrated by Morrison, Karassayev and Razdykov, confidence intervals widen for chaotic transition intervals such as the early eighteenth-century Dzungar invasions.
+Fourth, contemporary statistical transparency varies across jurisdictions. While Kazakhstan, Uzbekistan, Kyrgyzstan and Tajikistan publish detailed regional and municipal series, Turkmenistan releases limited official data between censuses and Afghanistan lacks a nationwide enumeration since 1979, necessitating reliance on 2022 Turkmen census summaries, Afghan provincial projections and secondary demographic studies.
 
-Third, early twentieth-century statistical dislocations complicate intercensal reconstructions. The 1916 revolt, the Civil War, and the 1931-1933 Kazakh collectivisation famine caused massive unregistered excess mortality, internal refugee flight, and cross-border migration into Xinjiang. Reconstructing precise district-level mortality during the Kazakh famine requires triangulating between the 1926 and 1937/1939 all-Union censuses, Party archives, and OGPU demographic reports.
+# Conclusion
 
-Fourth, contemporary demographic data accessibility diverges across the five post-Soviet republics. While Kazakhstan, Kyrgyzstan and Tajikistan maintain open national statistical portals with detailed municipal and regional census reporting, Turkmenistan's official statistical releases remain sparse, requiring careful cross-validation with satellite nighttime lights, secondary demographic analyses, and international reporting.
-
-## Conclusion
-
-Project SARAY establishes an empirical, spatially continuous demographic reconstruction of Central Asia across 3.890.946 km² from 10000BC to 2026AD. By synthesising 37.060 composite archaeological site observations, nine non-stationary Matérn kriging horizons, authoritative dynastic and imperial cadastral records, and modern statistical censuses across 161 analytical units and 13.703 catalogued settlements, SARAY overcomes the distortions of earlier top-down continental models.
-
-The resulting dataset provides an open, geostatistically documented baseline for comparative long-run studies of human adaptation, irrigation technology, pastoralist-nomadic dynamics, and demographic cycles across Central Asia.
+SARAY delivers a continuous, spatially explicit demographic reconstruction of Central Asia and Afghanistan from 10000BC to 2026AD across 13 regional modules, 208 analytical units and 21.512 settlement records. Anchored on non-stationary Matérn kriging ($\nu = 3/2$) over 75.170 terrestrial 5-arcminute cells and 797 HydroBASINS Level 6 catchments (741 active, $\tau_1 = 1,3492$, $\tau_2 = 2,9008$, residual $R^2$ from 0,9803 to 0,9995) integrating 27.802 weighted unique domestic archaeological loci, the five-republic series traces long-run growth from 40k in 10000BC through the 200AD Classical apex (3,75M), the 1219AD Khwarazmshah zenith (6,95M), the 1250AD post-Mongol trough (3,90M), the 1897 imperial baseline (11,19M), the 1933 famine trough (12,85M) and post-war Soviet expansion (50,95M in 1991) to 82,67M in 2025, alongside 31,08M in modern Afghanistan as of 2020. By replacing top-down modern projections with catchment-level archaeological priors, oasis cadastres and harmonised census series, SARAY provides a grounded quantitative foundation for comparative studies of hydraulic statecraft, pastoralist resilience and demographic transition across Inner Asia.
 
 # Sources
 
